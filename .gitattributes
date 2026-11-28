@@ -1,0 +1,15 @@
+# 统一换行符：源码走 LF，Windows 文本走 CRLF，二进制不处理
+* text=auto eol=lf
+
+# 明确二进制
+*.ico binary
+*.png binary
+*.jpg binary
+*.woff2 binary
+*.woff binary
+*.dll binary
+*.exe binary
+
+# Markdown / 文档按文本处理
+*.md text
+*.csv text

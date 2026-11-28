@@ -1,0 +1,131 @@
+/* ==========================================================================
+   EarlyBird 桌面外壳 · 注入样式
+   --------------------------------------------------------------------------
+   职责边界：只做「把网页变成桌面应用」所必需的那几件事 ——
+     ① 窗口控制按钮（最小化 / 最大化 / 关闭）的外观
+     ② 窗口边缘缩放区命中时的鼠标指针
+     ③ 顶栏在窄窗口下的标题收敛（原来没有 ellipsis，长文案会顶出容器）
+   绝不改动网页原有的布局、配色、字号、间距与任何排版细节。
+   ========================================================================== */
+
+/* ---------- ① 窗口控制按钮 ------------------------------------------------
+   注入到 .topbar__right 末尾，与右上角的时钟、主题开关同处一行。
+   几何与手感对齐网页既有控件：圆角 8px、hover 用 --surface-3、聚焦环用 --brand。
+   ------------------------------------------------------------------------- */
+.win-ctl{
+  position:relative;z-index:2;
+  display:flex;align-items:center;gap:3px;
+  padding-left:10px;margin-left:2px;
+  border-left:1px solid var(--border);
+  animation:winCtlBarIn .38s cubic-bezier(.22,1.08,.36,1) .02s backwards;
+}
+.win-ctl__btn{
+  position:relative;overflow:hidden;
+  width:30px;height:30px;padding:0;border:0;border-radius:9px;
+  background:transparent;color:var(--text-3);
+  display:grid;place-items:center;cursor:pointer;
+  touch-action:manipulation;user-select:none;-webkit-user-select:none;
+  transition:background .14s ease,color .14s ease,box-shadow .16s ease;
+  animation:winCtlSpringIn .42s cubic-bezier(.22,1.12,.36,1) backwards;
+}
+.win-ctl__btn:nth-child(1){animation-delay:40ms}
+.win-ctl__btn:nth-child(2){animation-delay:75ms}
+.win-ctl__btn:nth-child(3){animation-delay:110ms}
+.win-ctl__btn::after{
+  content:"";position:absolute;inset:-30%;
+  background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.28) 50%,transparent 65%);
+  transform:translateX(-110%);opacity:0;pointer-events:none;
+  animation:winCtlShimmer .62s cubic-bezier(.22,1,.36,1) .18s backwards;
+}
+.win-ctl__btn:hover{
+  background:var(--surface-3);color:var(--text);
+  box-shadow:0 3px 8px -3px rgba(15,23,42,.14);
+}
+.win-ctl__btn:active{background:var(--surface-3)}
+.win-ctl__btn:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+/* 关闭键：hover 走网页既有的 --late-2 红，和「迟到」档同一个红 */
+.win-ctl__btn--close:hover,
+.win-ctl__btn--close:active{
+  background:#e1554d;color:#fff;
+  box-shadow:0 5px 12px -4px rgba(225,85,77,.48);
+}
+.win-ctl__btn--close:focus-visible{outline-color:#e1554d}
+.win-ctl__btn .ic{
+  width:12px;height:12px;stroke-width:1.8;
+  transition:transform .16s cubic-bezier(.22,1.1,.36,1);
+}
+.win-ctl__btn:hover .ic{transform:scale(1.08)}
+.win-ctl__btn:active .ic{transform:scale(.90)}
+.win-ctl__btn[data-act="minimize"]:hover .ic{transform:translateY(.5px) scale(1.08)}
+@keyframes winCtlBarIn{
+  0%{opacity:0;transform:translateX(8px)}
+  100%{opacity:1;transform:none}
+}
+@keyframes winCtlSpringIn{
+  0%{opacity:0;transform:translate3d(8px,-3px,0) scale(.88)}
+  60%{opacity:1;transform:translate3d(-1px,0,0) scale(1.035)}
+  100%{opacity:1;transform:none}
+}
+@keyframes winCtlShimmer{
+  0%{transform:translateX(-110%);opacity:0}
+  30%{opacity:1}
+  100%{transform:translateX(120%);opacity:0}
+}
+html.lowfx .win-ctl,
+html.lowfx .win-ctl__btn,
+html.lowfx .win-ctl__btn::after{animation:none !important}
+@media(prefers-reduced-motion:reduce){
+  .win-ctl,.win-ctl__btn,.win-ctl__btn::after{animation:none !important}
+  .win-ctl__btn,.win-ctl__btn .ic{transition:none !important}
+}
+/* 最大化 / 还原两个图标互斥，仅挂载在 .win-ctl 局部属性，避免修改 <html> 触发全文档样式重算 */
+.win-ctl__ico--restore{display:none}
+.win-ctl[data-win-max] .win-ctl__ico--restore{display:block}
+.win-ctl[data-win-max] .win-ctl__ico--max{display:none}
+
+/* ---------- ② 边缘缩放热区（静态边条 + 拖拽遮罩） ------------------------
+   仅在边缘外圈放 8 条透明命中共生热区，各自自带缩放光标，无需全局监听
+   document mousemove 或改写 <html> 属性；顶部右侧避让 .win-ctl 按钮组。
+   ------------------------------------------------------------------------- */
+.eb-edges{position:fixed;inset:0;z-index:2147483000;pointer-events:none}
+.eb-edges[hidden]{display:none}
+.eb-edge{position:fixed;pointer-events:auto;background:transparent;-webkit-app-region:no-drag;app-region:no-drag}
+.eb-edge--n{top:0;left:10px;right:124px;height:5px;cursor:ns-resize}
+.eb-edge--s{bottom:0;left:10px;right:10px;height:5px;cursor:ns-resize}
+.eb-edge--w{left:0;top:10px;bottom:10px;width:5px;cursor:ew-resize}
+.eb-edge--e{right:0;top:44px;bottom:10px;width:5px;cursor:ew-resize}
+.eb-edge--nw{top:0;left:0;width:10px;height:10px;cursor:nwse-resize}
+.eb-edge--ne{top:0;right:0;width:5px;height:5px;cursor:nesw-resize}
+.eb-edge--sw{bottom:0;left:0;width:10px;height:10px;cursor:nesw-resize}
+.eb-edge--se{bottom:0;right:0;width:10px;height:10px;cursor:nwse-resize}
+.eb-rs-shield{position:fixed;inset:0;z-index:2147483001;background:transparent;display:none}
+.eb-rs-shield[data-rs="n"],.eb-rs-shield[data-rs="s"]{display:block;cursor:ns-resize}
+.eb-rs-shield[data-rs="w"],.eb-rs-shield[data-rs="e"]{display:block;cursor:ew-resize}
+.eb-rs-shield[data-rs="nw"],.eb-rs-shield[data-rs="se"]{display:block;cursor:nwse-resize}
+.eb-rs-shield[data-rs="ne"],.eb-rs-shield[data-rs="sw"]{display:block;cursor:nesw-resize}
+
+/* ---------- ③ 顶栏标题在窄窗口下收敛 ------------------------------------- */
+.brand__title{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* ---------- ④ 原生非客户区（app-region 拖动区）----------------------------
+   宿主开启 IsNonClientRegionSupportEnabled 后（html[data-eb-nc]）：
+   .topbar 整条变成系统标题栏（HTCAPTION）—— 拖动、双击最大化、右键系统菜单
+   全部走系统原生路径，跟手且保留 Aero Snap。
+   交互控件用 no-drag 抠出来，保证按钮/开关仍可点击；
+   三条 8px 的固定定位细条把窗口最外圈从「标题栏」改回「客户区」，
+   让顶栏高度内的 n/w/e 边缘缩放带继续由 Shell 的缩放逻辑接管
+   （没有这三条，顶栏整条都是标题栏，边缘一碰就是拖动而不是缩放）。 */
+html[data-eb-nc] .topbar{-webkit-app-region:drag;app-region:drag}
+html[data-eb-nc] .topbar :is(button,input,label,select,a,.theme-switch,.switch,.win-ctl){
+  -webkit-app-region:no-drag;app-region:no-drag
+}
+.eb-ncstrip{
+  position:fixed;z-index:2147483000;pointer-events:none;
+  -webkit-app-region:no-drag;app-region:no-drag
+}
+.eb-ncstrip--t{top:0;left:0;right:0;height:8px}
+.eb-ncstrip--l{top:0;bottom:0;left:0;width:8px}
+.eb-ncstrip--r{top:0;bottom:0;right:0;width:8px}
+
+/* 纯客户端拖动模式：顶栏禁止选中文字，避免拖窗口时划选标题文字 */
+.topbar{user-select:none;-webkit-user-select:none}

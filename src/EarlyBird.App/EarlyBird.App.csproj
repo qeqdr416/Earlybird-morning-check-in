@@ -1,0 +1,52 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <RootNamespace>EarlyBird.App</RootNamespace>
+    <AssemblyName>EarlyBird</AssemblyName>
+    <ApplicationIcon>Assets\earlybird.ico</ApplicationIcon>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <Platforms>x64</Platforms>
+    <PlatformTarget>x64</PlatformTarget>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>12</LangVersion>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+    <AssemblyTitle>Morning Check-in 桌面版</AssemblyTitle>
+    <Product>EarlyBird</Product>
+    <Description>学生早自习打卡 —— 由 morning-checkin.html 包装的 Windows 桌面外壳</Description>
+    <Company>EarlyBird</Company>
+    <Version>1.0.0</Version>
+    <FileVersion>1.0.0.0</FileVersion>
+    <!-- 发布版自带 .NET 运行时：解压即用，目标机无需安装任何运行库 -->
+    <SelfContained Condition="'$(Configuration)' == 'Release'">true</SelfContained>
+    <PublishSingleFile>false</PublishSingleFile>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- 固定版本，已在本地 NuGet 缓存中，可离线还原 -->
+    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.2651.64" />
+    <!-- 窗口图标用：从 exe 文件自身提取图标（ExtractAssociatedIcon），保证窗口/任务栏
+         图标与资源管理器里的 exe 图标永远同源。6.0.0 已在本地 NuGet 缓存，离线可还原 -->
+    <PackageReference Include="System.Drawing.Common" Version="6.0.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Resource Include="Assets\earlybird.ico" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- 注入到网页里的外壳样式 / 脚本：以独立文件维护，编译进程序集（发布后不以明文躺在目录里） -->
+    <EmbeddedResource Include="Shell\inject.css" />
+    <EmbeddedResource Include="Shell\inject.js" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- 网页本体：源自 morning-checkin.html，已按桌面版定制（档位时间窗 06:38/06:46、About 文案），与网页版有意保持差异 -->
+    <Content Include="wwwroot\**\*" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+</Project>
