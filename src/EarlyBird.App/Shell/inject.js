@@ -84,7 +84,7 @@
     function onTitleMove(ev) {
       if (!dragTrack) return;
       if (!(ev.buttons & 1)) { clearDragTrack(); return; }
-      if (Math.abs(ev.clientX - dragTrack.x) >= 3 || Math.abs(ev.clientY - dragTrack.y) >= 3) {
+      if (Math.abs(ev.clientX - dragTrack.x) >= 2 || Math.abs(ev.clientY - dragTrack.y) >= 2) {
         clearDragTrack();
         post({ type: 'dragStart' });
       }
@@ -114,8 +114,7 @@
     }, true);
   }
 
-  var winCtlEl = null, edgeWrap = null, rsShield = null;
-  var resizing = false, pending = null, rafId = 0, isMax = false;
+  var winCtlEl = null, edgeWrap = null, isMax = false;
 
   function applyMaxState(maximized) {
     isMax = !!maximized;
@@ -199,38 +198,8 @@
   }
 
   /* ==========================================================================
-     ③ 窗口边缘缩放（轻量 8 边条，仅拖拽中挂载临时监听，零全局样式重算）
+     ③ 窗口边缘缩放（轻量 8 边条：按下直接转交系统原生 WM_NCLBUTTONDOWN 缩放）
      ========================================================================== */
-  function flush() {
-    rafId = 0;
-    if (!pending) return;
-    post({ type: 'resizeMove', x: pending.x, y: pending.y });
-    pending = null;
-  }
-
-  function onDragMove(ev) {
-    if (!resizing) return;
-    if (!(ev.buttons & 1)) { endResize(); return; }
-    pending = { x: ev.screenX, y: ev.screenY };
-    if (!rafId) rafId = requestAnimationFrame(flush);
-  }
-
-  function onDragUp() {
-    if (resizing) endResize();
-  }
-
-  function endResize() {
-    if (rsShield) rsShield.removeAttribute('data-rs');
-    if (!resizing) return;
-    resizing = false;
-    pending = null;
-    if (rafId) { cancelAnimationFrame(rafId); rafId = 0; }
-    window.removeEventListener('mousemove', onDragMove, true);
-    window.removeEventListener('mouseup', onDragUp, true);
-    window.removeEventListener('blur', endResize);
-    post({ type: 'resizeEnd' });
-  }
-
   function initResize() {
     if (!document.body || edgeWrap) return;
     edgeWrap = document.createElement('div');
@@ -241,28 +210,18 @@
       return '<div class="eb-edge eb-edge--' + edge + '" data-edge="' + edge + '"></div>';
     }).join('');
 
-    rsShield = document.createElement('div');
-    rsShield.className = 'eb-rs-shield';
-    rsShield.setAttribute('aria-hidden', 'true');
-
-    edgeWrap.addEventListener('mousedown', function (ev) {
-      if (ev.button !== 0 || isMax) return;
+    edgeWrap.addEventListener('pointerdown', function (ev) {
+      if (ev.button !== 0 || !ev.isPrimary || isMax) return;
       var target = ev.target && ev.target.closest ? ev.target.closest('[data-edge]') : null;
       if (!target) return;
       var edge = target.getAttribute('data-edge');
       if (!edge) return;
-      resizing = true;
-      rsShield.setAttribute('data-rs', edge);
-      window.addEventListener('mousemove', onDragMove, true);
-      window.addEventListener('mouseup', onDragUp, true);
-      window.addEventListener('blur', endResize);
-      post({ type: 'resizeStart', edge: edge, x: ev.screenX, y: ev.screenY });
       ev.preventDefault();
       ev.stopPropagation();
+      post({ type: 'resizeStart', edge: edge });
     });
 
     document.body.appendChild(edgeWrap);
-    document.body.appendChild(rsShield);
   }
 
   /* ==========================================================================

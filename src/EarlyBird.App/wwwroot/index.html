@@ -104,27 +104,6 @@ body::before{
     linear-gradient(90deg,var(--grid-line) 1px,transparent 1px);
   background-size:34px 34px;
 }
-/* 背景极光光晕：三团弥散色斑缓慢漂移
-   （浮动光斑手法改造自 Galaxy Cards/G4b413l_good-crab-75） */
-body::after{
-  content:"";position:fixed;inset:-20vmax;pointer-events:none;z-index:0;
-  background:
-    radial-gradient(closest-side,rgba(91,78,224,.15),transparent 72%) 12% 6%/46vmax 46vmax no-repeat,
-    radial-gradient(closest-side,rgba(64,201,255,.12),transparent 72%) 90% 20%/38vmax 38vmax no-repeat,
-    radial-gradient(closest-side,rgba(224,169,43,.09),transparent 72%) 58% 94%/42vmax 42vmax no-repeat;
-  animation:aurora 28s ease-in-out infinite alternate
-}
-[data-theme="dark"] body::after{
-  background:
-    radial-gradient(closest-side,rgba(124,108,245,.20),transparent 72%) 12% 6%/46vmax 46vmax no-repeat,
-    radial-gradient(closest-side,rgba(64,201,255,.14),transparent 72%) 90% 20%/38vmax 38vmax no-repeat,
-    radial-gradient(closest-side,rgba(240,180,41,.10),transparent 72%) 58% 94%/42vmax 42vmax no-repeat
-}
-@keyframes aurora{
-  0%{transform:translate3d(0,0,0) scale(1)}
-  50%{transform:translate3d(2.4%,-2%,0) scale(1.07)}
-  100%{transform:translate3d(-2%,2.4%,0) scale(1.03)}
-}
 h1,h2,h3,p,ul,li{margin:0}
 ul{list-style:none;padding:0}
 button,input{font:inherit;color:inherit}
@@ -180,7 +159,9 @@ button{font-family:inherit}
              0 2px 4px rgba(15,23,42,.10),0 9px 22px -9px var(--brand)}
 .brand__mark .ic{width:21px;height:21px;stroke-width:1.9}
 .brand__text{display:flex;flex-direction:column;min-width:0}
-.brand__title{font-size:17px;font-weight:750;letter-spacing:-.01em;line-height:1.3}
+.brand__title{font-size:17px;font-weight:750;letter-spacing:-.01em;line-height:1.3;display:inline-flex;align-items:center;gap:7px;flex-wrap:wrap}
+.ver-badge{display:inline-flex;align-items:center;font-family:var(--font-mono);font-size:11px;font-weight:700;line-height:1;padding:3px 7px;border-radius:999px;background:var(--brand-soft);color:var(--brand);border:1px solid color-mix(in srgb,var(--brand) 22%,transparent);letter-spacing:.01em;vertical-align:middle}
+.ver-badge--sm{font-size:10.5px;padding:2px 6px}
 .brand__sub{font-size:12px;color:var(--text-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .topbar__right{margin-left:auto;display:flex;align-items:center;gap:12px;flex:0 0 auto}
 .topbar__clock{display:flex;align-items:center;gap:6px;font-family:var(--font-mono);font-size:16px;
@@ -830,7 +811,7 @@ button{font-family:inherit}
   box-shadow:0 7px 18px -8px var(--brand),inset 0 1px 0 rgba(255,255,255,.30)}
 .about-hero__mark .ic{width:26px;height:26px;stroke-width:1.9}
 .about-hero__body{min-width:0}
-.about-hero__title{font-size:21px;font-weight:800;letter-spacing:-.022em;line-height:1.25}
+.about-hero__title{font-size:21px;font-weight:800;letter-spacing:-.022em;line-height:1.25;display:inline-flex;align-items:center;flex-wrap:wrap;gap:8px}
 .about-hero__sub{font-size:12.5px;font-weight:650;color:var(--brand);margin-top:4px;line-height:1.45}
 .about-hero__desc{font-size:12.5px;color:var(--text-3);line-height:1.7;margin-top:9px}
 /* 第二十轮：桌面程序禁选正文文本（输入框例外）；About 头像 */
@@ -849,6 +830,12 @@ input,textarea{-webkit-user-select:text;user-select:text}
 .kv__v--early{color:var(--early)}
 .kv__v--normal{color:var(--normal)}
 .kv__v--late{color:var(--late)}
+.ver-log{margin-top:12px;display:flex;flex-direction:column;gap:10px}
+.ver-entry{padding:11px 13px;border-radius:var(--r-sm);background:var(--surface-2);border:1px solid var(--border)}
+.ver-entry__head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px}
+.ver-entry__date{font-family:var(--font-mono);font-size:11.5px;color:var(--text-3);margin-left:auto}
+.ver-entry__tag{font-size:11px;font-weight:650;padding:2px 7px;border-radius:999px;background:var(--normal-soft);color:var(--normal)}
+.ver-entry__list{margin:0;padding-left:16px;list-style:disc;display:flex;flex-direction:column;gap:4px;font-size:12.5px;color:var(--text-2);line-height:1.6}
 
 /* ==========================================================================
    通知（改造自 Galaxy Notifications/tursynbek_gentle-kangaroo-69）
@@ -996,7 +983,7 @@ input,textarea{-webkit-user-select:text;user-select:text}
          0.12-0.82s 旭日弹性跃升 + 双层光冕 + 水面微光倒影 + 两圈扩散涟漪
          0.42-1.12s 品牌字 2D 弹性浮现 + 斜向高光扫过 + 副标舒展
          0.68-1.98s 胶囊流光进度条充能
-         2.12-2.64s 柔和消散揭幕 + 主界面错峰弹性入场接棒，并在之后延迟启动 Lightfall
+         2.12-2.64s 柔和消散揭幕 + 主界面错峰弹性入场接棒
    ========================================================================== */
 .intro{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;overflow:hidden;
   contain:strict;will-change:opacity;background:var(--bg);cursor:pointer;
@@ -1145,10 +1132,10 @@ html.intro-out .topbar,html.intro-out .tabs,html.intro-out .main{
    降档只冻结「流动」并去掉实时模糊，静态外观完全不变。
    ========================================================================== */
 @media (prefers-reduced-motion: reduce){
-  body::after,.hero,.hero__orbs i,.pill .dot,.rank--1 .rank__no{animation:none !important}
+  .hero,.hero__orbs i,.pill .dot,.rank--1 .rank__no{animation:none !important}
   .rank__bar::after{display:none}
 }
-html.lowfx body::after,html.lowfx .hero,html.lowfx .hero::before,html.lowfx .hero__orbs i,
+html.lowfx .hero,html.lowfx .hero::before,html.lowfx .hero__orbs i,
 html.lowfx .pill .dot,html.lowfx .rank--1 .rank__no{animation:none}
 html.lowfx .rank__bar::after{display:none}
 html.lowfx .topbar{-webkit-backdrop-filter:none;backdrop-filter:none}
@@ -1603,25 +1590,32 @@ html.lowfx .dn-arc,html.lowfx .dn-center,html.lowfx .dn-leg,html.lowfx .tr-bar{a
 }
 
 /* ==========================================================================
-   第 41 轮 · Lightfall WebGL2 光流背景（改自 React Bits <Lightfall />）
+   自定义静态背景图片层（已移除背景动态光效）
    --------------------------------------------------------------------------
-   · 全视口固定底层（z-index:0，pointer-events:none），开场揭幕完成后丝滑入场
-   · 浅色主题自动切换 lightMode=true，深色主题切换 lightMode=false
-   · 兼容 lowfx 与减弱动态效果；不支持 WebGL2 时静默回退到原极光底斑
+   · 支持导入本地图片或保持不导入；全视口固定底层（z-index:0，pointer-events:none）
+   · 导入后隐藏默认网格纹理并叠一层轻柔阅读保护膜，保证深浅主题下界面清晰可读
    ========================================================================== */
-.lightfall-container{
-  position:fixed;inset:0;width:100%;height:100%;overflow:hidden;
+.custom-bg{
+  position:fixed;inset:0;width:100%;height:100%;
   z-index:0;pointer-events:none;
-  opacity:0;
-  transition:opacity .55s ease;
+  background-position:center center;background-repeat:no-repeat;background-size:cover;
+  opacity:0;transition:opacity .25s ease;
 }
-.lightfall-canvas{
-  position:absolute;inset:0;display:block;width:100%;height:100%;
+html.has-custom-bg .custom-bg{opacity:1}
+html.has-custom-bg body::before{opacity:0}
+html.has-custom-bg .custom-bg::after{
+  content:"";position:fixed;inset:0;pointer-events:none;
+  background:rgba(245,246,250,.18);
 }
-html.has-lightfall .lightfall-container{opacity:1}
-html.has-lightfall body::after{display:none}
-html.has-lightfall body::before{opacity:.20}
-html.has-lightfall.lowfx .lightfall-container{opacity:.78}
+[data-theme="dark"].has-custom-bg .custom-bg::after{
+  background:rgba(13,17,23,.34);
+}
+.bg-ctl{display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.bg-thumb{
+  width:52px;height:32px;border-radius:8px;flex:0 0 auto;
+  background-position:center;background-size:cover;background-repeat:no-repeat;
+  border:1px solid var(--border-2);box-shadow:var(--sh-1);
+}
 
 /* ==========================================================================
    第 34 轮 · Scroll Reveal / 液态玻璃 / Border Beam / Count-Up / Hover / Spring
@@ -1820,6 +1814,40 @@ html.has-lightfall.lowfx .lightfall-container{opacity:.78}
 .stu:active{transform:translateY(-1px) scale(.992)}
 .stu__avatar{transition:transform .26s cubic-bezier(.22,1.12,.36,1),box-shadow .22s ease}
 .stu:hover .stu__avatar{transform:scale(1.06);box-shadow:0 6px 14px -5px rgba(15,23,42,.22)}
+
+/* 学生打卡卡片：仅空白背景面改为半透明，头像 / 姓名 / 时间徽章 / 按钮保持 100% 不透明 */
+.stu{
+  background-color:rgba(255,255,255,.52);
+  background-image:linear-gradient(180deg,rgba(255,255,255,.22) 0%,rgba(255,255,255,.04) 100%);
+}
+.stu--early{background-image:radial-gradient(ellipse 95% 110% at 0% 25%,rgba(224,169,43,.10),transparent 68%),linear-gradient(180deg,rgba(255,255,255,.22) 0%,rgba(255,255,255,.04) 100%)}
+.stu--normal{background-image:radial-gradient(ellipse 95% 110% at 0% 25%,rgba(18,160,111,.10),transparent 68%),linear-gradient(180deg,rgba(255,255,255,.22) 0%,rgba(255,255,255,.04) 100%)}
+.stu--late{background-image:radial-gradient(ellipse 95% 110% at 0% 25%,rgba(225,85,77,.09),transparent 68%),linear-gradient(180deg,rgba(255,255,255,.22) 0%,rgba(255,255,255,.04) 100%)}
+.stu:hover{background-color:rgba(255,255,255,.64)}
+[data-theme="dark"] .stu{
+  background-color:rgba(23,29,38,.52);
+  background-image:linear-gradient(180deg,rgba(255,255,255,.06) 0%,rgba(255,255,255,.01) 100%);
+}
+[data-theme="dark"] .stu--early{background-image:radial-gradient(ellipse 95% 110% at 0% 25%,rgba(240,180,41,.13),transparent 68%),linear-gradient(180deg,rgba(255,255,255,.06) 0%,rgba(255,255,255,.01) 100%)}
+[data-theme="dark"] .stu--normal{background-image:radial-gradient(ellipse 95% 110% at 0% 25%,rgba(52,211,153,.12),transparent 68%),linear-gradient(180deg,rgba(255,255,255,.06) 0%,rgba(255,255,255,.01) 100%)}
+[data-theme="dark"] .stu--late{background-image:radial-gradient(ellipse 95% 110% at 0% 25%,rgba(248,113,113,.12),transparent 68%),linear-gradient(180deg,rgba(255,255,255,.06) 0%,rgba(255,255,255,.01) 100%)}
+[data-theme="dark"] .stu:hover{background-color:rgba(28,36,48,.66)}
+/* 前景元素强制 100% 不透明 */
+.stu__avatar{background:hsl(var(--av) 58% 91%);opacity:1}
+[data-theme="dark"] .stu__avatar{background:hsl(var(--av) 34% 23%);opacity:1}
+.stu__avatar img{opacity:1}
+.stu__name,.stu__no{opacity:1}
+.stu__no{color:var(--text-2)}
+.stu .badge{opacity:1}
+.stu .badge--early{background:#fdf3d7;border-color:rgba(224,169,43,.28)}
+.stu .badge--normal{background:#dcf5eb;border-color:rgba(18,160,111,.24)}
+.stu .badge--late{background:#fce3e1;border-color:rgba(225,85,77,.24)}
+.stu .badge--idle,.stu .badge--locked{background:#eaedf2;border-color:rgba(15,23,42,.08)}
+[data-theme="dark"] .stu .badge--early{background:#332914;border-color:rgba(240,180,41,.28)}
+[data-theme="dark"] .stu .badge--normal{background:#122d26;border-color:rgba(52,211,153,.26)}
+[data-theme="dark"] .stu .badge--late{background:#33191d;border-color:rgba(248,113,113,.26)}
+[data-theme="dark"] .stu .badge--idle,[data-theme="dark"] .stu .badge--locked{background:#232a35;color:#9aa4b2;border-color:rgba(255,255,255,.10)}
+.stu .gal-btn,.stu .gal-btn[disabled]{opacity:1}
 
 .stat{
   transition:transform .26s cubic-bezier(.22,1.08,.36,1),box-shadow .24s ease,border-color .2s ease;
@@ -2348,10 +2376,8 @@ html.lowfx .chart-card[data-sr] .tr-bar{animation:none !important;opacity:1 !imp
 </head>
 <body>
 
-<!-- ================= Lightfall WebGL2 光流背景 ================= -->
-<div class="lightfall-container" id="lightfallBg" aria-hidden="true">
-  <canvas class="lightfall-canvas" id="lightfallCanvas"></canvas>
-</div>
+<!-- ================= 自定义静态背景图片层 ================= -->
+<div class="custom-bg" id="customBg" aria-hidden="true"></div>
 
 <!-- ================= 开场动画：轻量晨曦跃日揭幕 ================= -->
 <div class="intro" id="intro" role="presentation" aria-hidden="true">
@@ -2440,7 +2466,7 @@ html.lowfx .chart-card[data-sr] .tr-bar{animation:none !important;opacity:1 !imp
         <svg class="ic" viewBox="0 0 24 24"><use href="#i-sunrise"/></svg>
       </span>
       <span class="brand__text">
-        <span class="brand__title">Morning Check-in</span>
+        <span class="brand__title">Morning Check-in <span class="ver-badge ver-badge--sm" id="brandVer">v1.1</span></span>
         <span class="brand__sub" id="periodLabel">Loading…</span>
       </span>
     </div>
@@ -2805,8 +2831,20 @@ html.lowfx .chart-card[data-sr] .tr-bar{animation:none !important;opacity:1 !imp
       </div>
       <div class="opt-row">
         <span class="opt-row__body">
+          <b class="opt-row__name">自定义背景图片 · Custom background</b>
+          <span class="opt-row__hint" id="customBgHint" aria-live="polite">未设置 · 当前使用默认背景（可导入本地图片，也可保持不导入）</span>
+        </span>
+        <span class="bg-ctl">
+          <span class="bg-thumb" id="customBgThumb" hidden aria-hidden="true"></span>
+          <input type="file" id="customBgFile" accept="image/*" hidden />
+          <button class="btn btn--primary" id="customBgPick" type="button">导入图片</button>
+          <button class="btn" id="customBgClear" type="button" hidden>清除背景</button>
+        </span>
+      </div>
+      <div class="opt-row">
+        <span class="opt-row__body">
           <b class="opt-row__name">性能模式 · Performance mode</b>
-          <span class="opt-row__hint" id="perfHint" aria-live="polite">已关闭 · 设备流畅时保留完整动效，检测到低帧率自动降档</span>
+          <span class="opt-row__hint" id="perfHint" aria-live="polite">已关闭 · 完整保留数字递增与界面交互动效</span>
         </span>
         <label class="switch" title="性能模式">
           <input type="checkbox" id="perfToggle" role="switch" aria-label="性能模式" />
@@ -2841,12 +2879,12 @@ html.lowfx .chart-card[data-sr] .tr-bar{animation:none !important;opacity:1 !imp
         <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-power"/></svg>Startup · auto launch
       </h2>
       <p class="card__desc">
-        开启后随 Windows 登录自动打开程序，状态写进设置，并随 <b>Full backup JSON</b> 一起导出。
+        开启后仅在系统时间处于 <b>05:00 – 07:30</b> 时随 Windows 开机登录自动打开程序，其余时段开机不会自动弹出；状态写进设置，并随 <b>Full backup JSON</b> 一起导出。
       </p>
       <div class="opt-row">
         <span class="opt-row__body">
-          <b class="opt-row__name">开机自动启动</b>
-          <span class="opt-row__hint" id="autoStartHint" aria-live="polite">未开启 · 开启后随 Windows 登录自动启动</span>
+          <b class="opt-row__name">开机定时自启动（05:00–07:30）</b>
+          <span class="opt-row__hint" id="autoStartHint" aria-live="polite">未开启 · 开启后仅在 05:00–07:30 随 Windows 登录自动启动</span>
         </span>
         <label class="switch" title="开机自动启动">
           <input type="checkbox" id="autoStartToggle" role="switch" aria-label="开机自动启动" />
@@ -2858,8 +2896,8 @@ html.lowfx .chart-card[data-sr] .tr-bar{animation:none !important;opacity:1 !imp
         </label>
       </div>
       <p class="card__desc">
-        桌面版中这个开关<b>会真正写入系统启动项</b>（当前用户的注册表 Run 键），
-        每次启动程序时按当前偏好重写，程序路径变化也会自动修正。关闭即从启动项移除。
+        桌面版中这个开关<b>会真正写入系统启动项</b>（当前用户的注册表 Run 键，附带定时参数），
+        系统开机自动拉起时会校验当前系统时间：处于 05:00–07:30 时段才打开窗口，其他时段自动静默跳过（手动双击打开不受限制）。关闭即从启动项移除。
       </p>
     </div>
 
@@ -2892,11 +2930,19 @@ html.lowfx .chart-card[data-sr] .tr-bar{animation:none !important;opacity:1 !imp
         <svg class="ic" viewBox="0 0 24 24"><use href="#i-sunrise"/></svg>
       </span>
       <div class="about-hero__body">
-        <h2 class="about-hero__title">Morning Check-in</h2>
+        <h2 class="about-hero__title">Morning Check-in <span class="ver-badge" id="aboutHeroVer">v1.1</span></h2>
         <p class="about-hero__sub">早自习打卡 · Windows 桌面版</p>
         <p class="about-hero__desc">EarlyBird 桌面版 —— Windows 本地应用程序。</p>
       </div>
       <img class="about-hero__avatar" src="data:image/jpeg;base64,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" alt="EarlyBird" width="109" height="109" draggable="false">
+    </div>
+
+    <div class="card" id="aboutVersionCard">
+      <h2 class="card__title">
+        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-flag"/></svg>版本与更新日志
+      </h2>
+      <div class="kv-list" id="aboutVersionMeta"></div>
+      <div class="ver-log" id="aboutChangelog"></div>
     </div>
 
     <div class="card">
@@ -2907,11 +2953,11 @@ html.lowfx .chart-card[data-sr] .tr-bar{animation:none !important;opacity:1 !imp
         <li><b>双击打卡</b> —— 第一次点击只是预备，2 秒内再点一次才记录当下时刻。这是刻意的设计。</li>
         <li><b>自动判定</b> —— 由当前时间决定属于早鸟、普通还是迟到，不需要手动选择。</li>
         <li><b>排行榜</b> —— 可按全部时间、本月、本周、本轮或<b>自定义日期区间</b>查看排名；次数相同时，区间内平均打卡更早、早鸟更多者排在前。</li>
-        <li><b>设置中心</b> —— 「Settings」页集中管理显示秒数、深浅色主题、开机自启与导出文件夹，状态随完整备份一起走。</li>
+        <li><b>设置中心</b> —— 「Settings」页集中管理显示秒数、自定义背景图片、深浅色主题、开机定时自启与导出文件夹；其中开关偏好随完整备份一起走。</li>
         <li><b>数据看板</b> —— 状态构成、近 14 天趋势与打卡时刻分布，全部为手绘 SVG。</li>
         <li><b>名单图标</b> —— 可为每位同学导入一张图标；没有导入时显示姓名首字。</li>
         <li><b>数据可携带</b> —— 可导出 CSV 交给 Excel / WPS，也可导出完整 JSON 备份（含名单图标与开关偏好）并在之后合并回来。导出文件夹可在「Settings」页选择。</li>
-        <li><b>开机自启</b> —— 「Settings（设置）」页的开机自动启动开关会真正写入系统启动项（当前用户的注册表 Run 键），开启后随 Windows 登录自动打开程序；偏好同时记入设置、随备份走。</li>
+        <li><b>定时开机自启</b> —— 「Settings（设置）」页的开机自动启动开关会写入当前用户的注册表 Run 键；仅在系统时间为 05:00–07:30 时开机才会自动启动，其余时段不会弹出（手动打开不受影响）。</li>
         <li><b>提示音</b> —— 打卡成功为 level-up 主题音（保持原时长、音量 1.3 倍）；导入图标/数据为铁砧音，打卡失败与清除图标/记录为工具损坏音，双击打卡的第一次点击为预备音（待补），设置开关为 celestial 开/关音；全部启动时预载、触发即响，播放失败静默或回退合成音。</li>
       </ul>
     </div>
@@ -3056,6 +3102,7 @@ window.__EB_SND_SMOOTH='data:audio/ogg;base64,T2dnUwACAAAAAAAAAADcmk8sAAAAAFYE/w
 
 /* ========== 常量 ========== */
 var LS_KEY = 'morning-checkin:v1';
+var BG_KEY = 'morning-checkin:bg:v1';
 /* 26 轮：宿主一次性播种入口 —— MainWindow 检测 UserData\sample-checkin-data.json 后调用。
    保留当前 settings（自启/导出目录/音效等偏好）与非空 avatars（图标按姓名，别丢），
    名单/记录以种子为准，写完自动刷新；返回值仅用于调试。 */
@@ -3068,6 +3115,24 @@ window.__ebApplySeed=function(text){
     if(cur&&cur.avatars&&Object.keys(cur.avatars).length) seed.avatars=cur.avatars;
     localStorage.setItem(LS_KEY, JSON.stringify(seed));
     setTimeout(function(){ location.reload(); },30);
+    return 'ok';
+  }catch(e){ return 'err:'+((e&&e.message)||e); }
+};
+/* 宿主增量/修改器同步入口：MainWindow 监听到 UserData\checkin-patch.json 后调用，
+   热更新 localStorage 并立刻重绘全页视图。 */
+window.__ebApplyHostDb=function(text, silent){
+  try{
+    var next=JSON.parse(text);
+    if(!next || typeof next!=='object' || !Array.isArray(next.records)) return 'bad-db';
+    localStorage.setItem(LS_KEY, JSON.stringify(next));
+    db=load();
+    invalidateAvatarCache();
+    applyTheme(db.theme || currentTheme());
+    applyPerfMode(!!(db.settings && db.settings.perfMode));
+    markDirty(['checkin','rank','log','data','about']);
+    renderAll();
+    renderShowSec(); renderShowAvatar(); renderThemeHint(); renderAutoStart(); renderCustomBg(); renderPerf();
+    if(!silent) toast('已同步修改器的打卡记录变更','normal');
     return 'ok';
   }catch(e){ return 'err:'+((e&&e.message)||e); }
 };
@@ -3085,6 +3150,30 @@ function cutoffLabel(hhmm){
   if(m < 0){ m = 59; h = (h + 23) % 24; }
   return (h < 10 ? '0' : '') + h + ':' + (m < 10 ? '0' : '') + m;
 }
+var APP_VERSION = (typeof window.__ebAppVersion==='string' && window.__ebAppVersion.trim())
+  ? window.__ebAppVersion.trim() : '1.1';
+var CHANGELOG = [
+  {
+    version: '1.1',
+    date: '2026-12-05',
+    tag: '当前版本',
+    highlights: [
+      '新增独立配套「打卡记录修改器（EarlyBirdEditor.exe）」：支持直接扫描并可视化增删改 UserData\\ 中的打卡记录，支持密码验证（qeqdr416 已做安全摘要混淆）与热同步；在关于页连点 5 下「版本与更新日志」卡片即可快捷启动',
+      '定时开机自启：仅当系统时间处于 05:00–07:30 时开机才会自动启动，其余时段静默跳过（手动打开不受影响）',
+      '背景与卡片视觉升级：移除背景动态光效，设置页支持导入/清除自定义静态背景图片；学生打卡卡片空白区改为半透明，头像、姓名、时间徽章与按钮保持不透明',
+      '窗口交互修复：非最大化窗口改由 Win32 原生 WM_NCLBUTTONDOWN 接管拖动与八向边缘缩放，解决 Win10/Win11 下拖动失效与缩放困难问题'
+    ]
+  },
+  {
+    version: '1.0',
+    date: '2026-11-29',
+    tag: '初始版本',
+    highlights: [
+      '建立版本系统与更新日志（起始版本 v1.0），本地存储与完整 JSON 备份同步记录应用版本号',
+      '桌面版核心功能完整交付：双击打卡、排行榜与个人打卡日历、Records 搜索/筛选/分组视图、自定义头像、HoldButton 长按防误触与深浅双主题'
+    ]
+  }
+];
 var DEFAULTS = { openAt:'05:00', earlyEnd:'06:38', normalEnd:'06:46', closeAt:'07:30', resetAt:'17:00',
                  autoStart:false, showSec:true, showAvatar:true, exportDir:'', checkinSnd:true, perfMode:false };
 var DEFAULT_NAMES = ['张明轩','李思远','王雨欣','陈子涵','刘浩然','赵一诺','孙嘉懿','周若彤','吴俊杰','郑心怡',
@@ -3264,6 +3353,72 @@ function shrinkImage(file, cb){
   };
   fr.readAsDataURL(file);
 }
+function shrinkBackgroundImage(file, cb){
+  var fr=new FileReader();
+  fr.onerror=function(){ cb(null); };
+  fr.onload=function(){
+    var rawUrl=String(fr.result||'');
+    if(file.type==='image/gif' && file.size<=2.5*1024*1024){ cb(rawUrl); return; }
+    var img=new Image();
+    img.onerror=function(){ cb(null); };
+    img.onload=function(){
+      try{
+        var w=img.naturalWidth||img.width, h=img.naturalHeight||img.height;
+        if(!w || !h){ cb(null); return; }
+        var scale=Math.min(1, 1920/w, 1080/h);
+        var encode=function(sc, q){
+          var tw=Math.max(1, Math.round(w*sc)), th=Math.max(1, Math.round(h*sc));
+          var c=document.createElement('canvas'); c.width=tw; c.height=th;
+          var ctx=c.getContext('2d');
+          ctx.imageSmoothingEnabled=true; ctx.imageSmoothingQuality='high';
+          ctx.drawImage(img, 0, 0, tw, th);
+          var out=c.toDataURL('image/webp', q);
+          if(out.indexOf('data:image/webp')!==0) out=c.toDataURL('image/jpeg', q);
+          return out;
+        };
+        var out=encode(scale, .86);
+        if(out.length > 2400000){
+          var scale2=Math.min(scale, 1440/Math.max(w,h));
+          out=encode(scale2, .76);
+        }
+        cb(out);
+      }catch(e){ cb(null); }
+    };
+    img.src=rawUrl;
+  };
+  fr.readAsDataURL(file);
+}
+function loadCustomBg(){
+  try{ return localStorage.getItem(BG_KEY)||''; }catch(e){ return ''; }
+}
+function saveCustomBg(dataUrl){
+  try{
+    if(dataUrl) localStorage.setItem(BG_KEY, dataUrl);
+    else localStorage.removeItem(BG_KEY);
+    return true;
+  }catch(e){ return false; }
+}
+function applyCustomBg(dataUrl){
+  var url=String(dataUrl||'');
+  var el=$('#customBg');
+  if(el) el.style.backgroundImage = url ? 'url("'+url.replace(/"/g,'\\"')+'")' : '';
+  document.documentElement.classList.toggle('has-custom-bg', !!url);
+}
+function renderCustomBg(){
+  var url=loadCustomBg();
+  var hint=$('#customBgHint');
+  if(hint) hint.textContent = url
+    ? '已导入自定义图片 · 可随时更换或清除恢复默认背景'
+    : '未设置 · 当前使用默认背景（可导入本地图片，也可保持不导入）';
+  var thumb=$('#customBgThumb');
+  if(thumb){
+    thumb.hidden = !url;
+    thumb.style.backgroundImage = url ? 'url("'+url.replace(/"/g,'\\"')+'")' : '';
+  }
+  var clr=$('#customBgClear'); if(clr) clr.hidden = !url;
+  var pick=$('#customBgPick'); if(pick) pick.textContent = url ? '更换图片' : '导入图片';
+}
+
 function setAvatar(name,dataUrl){
   var k=cleanName(name);
   if(!k || !dataUrl) return false;
@@ -3397,8 +3552,8 @@ function renderAutoStart(){
   var box=$('#autoStartToggle'); if(box) box.checked=on;
   var hint=$('#autoStartHint');
   if(hint) hint.textContent = on
-    ? '已开启 · 随 Windows 登录自动打开'
-    : '未开启 · 开启后随 Windows 登录自动启动';
+    ? '已开启 · 仅当系统时间处于 05:00–07:30 时开机才会自动启动'
+    : '未开启 · 开启后仅在 05:00–07:30 随 Windows 登录自动启动';
 }
 /* 备份导入时还原偏好。只认「偏好类」字段（当前仅 autoStart）：
    打卡时段是部署配置而不是用户偏好，且界面里没有入口可改，
@@ -3786,7 +3941,7 @@ function normStudent(s,i){
   return { id:String((s&&s.id)||('s'+(i+1))), name:cleanName(s&&s.name) || ('同学'+(i+1)) };
 }
 /* ========== 性能模式（第二十八轮 / 42 轮：纯手动控制） ==========
-   手动低特效档（.lowfx）：开启后冻结装饰动画并暂停背景流光循环，
+   手动低特效档（.lowfx）：开启后关闭装饰动画与数字递增等动效，
    弱设备或节能场景滚动与交互更顺；关闭后完整恢复全部动效，不再于后台自动降档偷关特效。 */
 window.__perfForced=false;
 function applyPerfMode(on){
@@ -3798,8 +3953,8 @@ function renderPerf(){
   var box=$('#perfToggle'); if(box) box.checked=on;
   var hint=$('#perfHint');
   if(hint) hint.textContent = on
-    ? '已开启 · 装饰动画与背景流光已冻结，交互更轻快'
-    : '已关闭 · 完整保留背景光效与数字递增等全部动效';
+    ? '已开启 · 装饰动画与数字递增已关闭，交互更轻快'
+    : '已关闭 · 完整保留数字递增与界面交互动效';
 }
 
 function load(){
@@ -3820,7 +3975,7 @@ function load(){
 function persist(){
   try{
     localStorage.setItem(LS_KEY, JSON.stringify({
-      version:1, settings:db.settings, students:db.students, records:db.records, theme:db.theme,
+      version:1, appVersion:APP_VERSION, settings:db.settings, students:db.students, records:db.records, theme:db.theme,
       avatars:db.avatars||{}
     }));
     return true;
@@ -4632,8 +4787,41 @@ function renderRoster(chunked){
       '<span class="roster-stat">'+ic('database',13)+'Import never touches history</span>';
   }
 }
-/* 关于页：打卡时段实时读自 db.settings，因此文案不会和实际配置不一致 */
+/* 关于页：打卡时段实时读自 db.settings，因此文案不会和实际配置不一致；版本信息统一读自 APP_VERSION / CHANGELOG */
 function renderAbout(){
+  var vText='v'+APP_VERSION;
+  var bv=$('#brandVer'); if(bv) bv.textContent=vText;
+  var hv=$('#aboutHeroVer'); if(hv) hv.textContent=vText;
+
+  var vMeta=$('#aboutVersionMeta');
+  if(vMeta){
+    var envLabel=(window.chrome && window.chrome.webview) ? 'Windows 桌面版 (WebView2)' : '独立网页版';
+    var metaRows=[
+      ['flag',     '当前版本', vText],
+      ['info',     '运行环境', envLabel],
+      ['database', '数据结构', 'Schema v1']
+    ];
+    vMeta.innerHTML=metaRows.map(function(r){
+      return '<div class="kv"><span class="kv__k">'+ic(r[0],13)+esc(r[1])+'</span>'+
+             '<span class="kv__v">'+esc(r[2])+'</span></div>';
+    }).join('');
+  }
+
+  var vLog=$('#aboutChangelog');
+  if(vLog){
+    vLog.innerHTML=CHANGELOG.map(function(entry){
+      var items=(entry.highlights||[]).map(function(h){ return '<li>'+esc(h)+'</li>'; }).join('');
+      return '<div class="ver-entry">'+
+        '<div class="ver-entry__head">'+
+          '<span class="ver-badge">v'+esc(entry.version)+'</span>'+
+          (entry.tag?'<span class="ver-entry__tag">'+esc(entry.tag)+'</span>':'')+
+          (entry.date?'<span class="ver-entry__date">'+esc(entry.date)+'</span>':'')+
+        '</div>'+
+        (items?'<ul class="ver-entry__list">'+items+'</ul>':'')+
+      '</div>';
+    }).join('');
+  }
+
   var box=$('#aboutWindows'); if(!box) return;
   var s=db.settings;
   var rows=[
@@ -5110,7 +5298,7 @@ function exportRank(){
 function exportBackup(){
   if(!canon(db.records).length){ playBreakSound(); toast('暂无打卡数据 · 无法导出','late'); return; }
   var av=normAvatars(db.avatars), n=Object.keys(av).length;
-  var obj={ app:'morning-checkin', version:1, exportedAt:new Date().toISOString(),
+  var obj={ app:'morning-checkin', version:1, appVersion:APP_VERSION, exportedAt:new Date().toISOString(),
             settings:db.settings, students:db.students, records:canon(db.records),
             avatars:av };
   if(download('早自习打卡_备份_'+fmtDate(new Date())+'.json', JSON.stringify(obj,null,2), 'application/json', false))
@@ -5644,7 +5832,7 @@ function switchTab(name){
       if(_dirty.log){       renderLog();              _dirty.log=false; }
       if(_dirty.analytics){ renderAnalytics(availW);  _dirty.analytics=false; }
     }
-    if(name==='settings'){ renderShowSec(); renderShowAvatar(); renderThemeHint(); renderAutoStart(); }
+    if(name==='settings'){ renderShowSec(); renderShowAvatar(); renderThemeHint(); renderAutoStart(); renderCustomBg(); renderPerf(); }
     if(name==='about' && _dirty.about){     renderAbout();              _dirty.about=false; }
   }
   function schedulePruneLog(){
@@ -6096,8 +6284,8 @@ function init(){
     save();
     renderAutoStart();
     toast(db.settings.autoStart
-      ? '开机自动启动已开启 · 将随 Windows 登录自动打开'
-      : '已关闭开机自动启动',
+      ? '开机定时自启已开启 · 仅 05:00–07:30 开机时自动启动'
+      : '已关闭开机定时自启动',
       db.settings.autoStart ? 'normal' : 'late',   /* 开=绿（启用）/ 关=红（禁用） */
       db.settings.autoStart ? undefined : 'x');
     playToggleSound(!!db.settings.autoStart);   /* 开关音效：开=on / 关=off */
@@ -6205,6 +6393,78 @@ function init(){
     }
   });
 
+  var bvInit=$('#brandVer'); if(bvInit) bvInit.textContent='v'+APP_VERSION;
+
+  /* 隐藏快捷入口：在 About 页「版本与更新日志」卡片连续点击 5 下启动同目录下的打卡记录修改器 */
+  (function(){
+    var card=$('#aboutVersionCard');
+    if(!card) return;
+    var clicks=0, lastTap=0;
+    card.addEventListener('click', function(ev){
+      if(ev && ev.target && ev.target.closest && ev.target.closest('a,button,input')) return;
+      var now=Date.now();
+      if(now - lastTap > 1500) clicks=0;
+      lastTap=now;
+      clicks++;
+      if(clicks>=5){
+        clicks=0; lastTap=0;
+        try{
+          if(window.chrome && window.chrome.webview){
+            window.chrome.webview.postMessage({type:'launchEditor'});
+            return;
+          }
+        }catch(e){}
+        toast('请在 Windows 桌面版中使用修改器快捷入口','info');
+      }
+    });
+  })();
+
+  /* 自定义静态背景图片：导入本地图片并缩放存至独立存储键，不影响主库打卡容量 */
+  applyCustomBg(loadCustomBg());
+  renderCustomBg();
+  if($('#customBgPick')){
+    $('#customBgPick').addEventListener('click', function(){
+      var f=$('#customBgFile'); if(f) f.click();
+    });
+  }
+  if($('#customBgFile')){
+    $('#customBgFile').addEventListener('change', function(){
+      var file=this.files && this.files[0];
+      this.value='';
+      if(!file) return;
+      if(file.type && file.type.indexOf('image/')!==0){
+        playBreakSound();
+        toast('请选择图片文件（PNG / JPG / WebP / GIF）','late');
+        return;
+      }
+      shrinkBackgroundImage(file, function(url){
+        if(!url){
+          playBreakSound();
+          toast('图片读取失败 · 请更换其他图片','late');
+          return;
+        }
+        if(!saveCustomBg(url)){
+          playBreakSound();
+          toast('背景图片过大 · 保存失败，请换一张较小的图片','late');
+          return;
+        }
+        applyCustomBg(url);
+        renderCustomBg();
+        playAnvilSound();
+        toast('自定义背景图片已设置','normal');
+      });
+    });
+  }
+  if($('#customBgClear')){
+    $('#customBgClear').addEventListener('click', function(){
+      saveCustomBg('');
+      applyCustomBg('');
+      renderCustomBg();
+      playToggleSound(false);
+      toast('已清除背景图片 · 恢复默认背景','info');
+    });
+  }
+
   /* 性能模式开关（28 轮）：手动接管自动降档；开启即时挂 .lowfx，关闭即时恢复 */
   $('#perfToggle').addEventListener('change', function(){
     db.settings.perfMode=!!this.checked;
@@ -6212,8 +6472,8 @@ function init(){
     applyPerfMode(db.settings.perfMode);
     renderPerf();
     toast(db.settings.perfMode
-      ? '性能模式已开启 · 装饰动画与背景流光已冻结'
-      : '性能模式已关闭 · 已恢复完整背景光效与全部动效',
+      ? '性能模式已开启 · 装饰动画与数字递增已关闭'
+      : '性能模式已关闭 · 已恢复全部界面动效',
       db.settings.perfMode?'normal':'late', db.settings.perfMode?undefined:'x');
     playToggleSound(!!db.settings.perfMode);   /* 开关本身沿用 celestial 开/关音 */
   });
@@ -6296,7 +6556,6 @@ function init(){
   });
   function refreshRankWithSkeleton(){
     var rg=++_rankGen;
-    if(typeof window.__ebBlindsHold==='function') window.__ebBlindsHold(450);
     if(isMotionReduced()){
       renderRank(false);
       _dirty.rank=false;
@@ -6485,7 +6744,6 @@ function init(){
     syncTabInk(false);
     var cur = $('.tab[aria-selected="true"]');
     panelEnter(cur ? cur.getAttribute('data-tab') : 'checkin');
-    if(typeof window.__ebBlindsIntro==='function') window.__ebBlindsIntro();
   };
   if(document.fonts && document.fonts.ready){
     document.fonts.ready.then(function(){ measureLayoutMetrics(); syncTabInk(false); });
@@ -6546,7 +6804,7 @@ else init();
   if(reduce){ kill(); setTimeout(fireEnter, 20); return; }
   var done=false, entered=false;
   var triggerOnce=function(){ if(entered) return; entered=true; fireEnter(); };
-  /* 自然播到柔和揭幕（2.15s）时同步触发首页级联动画与 Lightfall 入场 */
+  /* 自然播到柔和揭幕（2.15s）时同步触发首页级联动画 */
   var naturalT=setTimeout(triggerOnce, 2150);
   var dismiss=function(){
     if(done) return; done=true;
@@ -6561,707 +6819,5 @@ else init();
 })();
 </script>
 
-<script>
-/* ==========================================================================
-   Lightfall WebGL2 光流背景（改自 React Bits <Lightfall />）
-   --------------------------------------------------------------------------
-   · 参数完全对齐指定配置（#7855f7 紫光流、#94a3b8 顶辉、intro 跃迁入场、edge fade 0.25）
-   · 与开场动画严格错峰：待开场揭幕（或跳过）后再编译着色器并触发 intro 跃迁流光
-   · 自动跟随浅/深色主题（data-theme）切换 lightMode；兼容 lowfx 与减弱动态效果
-   ========================================================================== */
-(function(){
-  'use strict';
-
-  var container = document.getElementById('lightfallBg');
-  var canvas = document.getElementById('lightfallCanvas');
-  if(!container || !canvas) return;
-
-  var MAX_COLORS = 8;
-  var BLOOM_LEVELS = 4;
-  var INTRO_SECONDS = 2.6;
-  var WARP_SPEED = 9;
-  var TAU = Math.PI * 2;
-  var FRAME_MS = 33;
-  var MAX_RENDER_W = 720;
-
-  var VERTEX = [
-    '#version 300 es',
-    'in vec2 aPosition;',
-    'void main() {',
-    '  gl_Position = vec4(aPosition, 0.0, 1.0);',
-    '}'
-  ].join('\n');
-
-  var STREAKS = [
-    '#version 300 es',
-    'precision highp float;',
-    'uniform vec2 uView;',
-    'uniform float uZoom;',
-    'uniform float uPhase;',
-    'uniform float uTwinkleClock;',
-    'uniform float uRings;',
-    'uniform vec3 uColors[8];',
-    'uniform int uColorCount;',
-    'uniform int uStreakCount;',
-    'uniform int uColumns;',
-    'uniform float uWidth;',
-    'uniform float uTail;',
-    'uniform float uTwinkle;',
-    'uniform float uHead;',
-    'uniform float uDepth;',
-    'uniform vec4 uMouse;',
-    'uniform vec3 uLens;',
-    'uniform float uLightMode;',
-    'uniform float uEncode;',
-    'out vec4 outColor;',
-    '',
-    'const vec3 CAMERA = vec3(0.0, -0.8888889, -0.2222222);',
-    'const float TAU = 6.28318530718;',
-    'const float SPACING = 0.005;',
-    'const float REACH = 0.32;',
-    '',
-    'uint scramble(uint x) {',
-    '  x ^= x >> 16;',
-    '  x *= 0x7feb352du;',
-    '  x ^= x >> 15;',
-    '  x *= 0x846ca68bu;',
-    '  x ^= x >> 16;',
-    '  return x;',
-    '}',
-    '',
-    'float unit(uint x) {',
-    '  return float(x & 0xffffu) / 65535.0;',
-    '}',
-    '',
-    'float stroke(float d, float w) {',
-    '  float s = max(0.75 * w, 0.55);',
-    '  return 0.75 * w / s * exp(-0.5 * d * d / (s * s));',
-    '}',
-    '',
-    'float orb(float d, float r) {',
-    '  float s = max(0.6 * r, 0.7);',
-    '  float e = 0.6 * r / s;',
-    '  return e * e * exp(-0.5 * d * d / (s * s));',
-    '}',
-    '',
-    'void main() {',
-    '  vec2 frag = gl_FragCoord.xy;',
-    '  vec2 screen = (2.0 * frag - uView) / uView.x;',
-    '  vec2 p = screen;',
-    '  mat2 warp = mat2(1.0);',
-    '  if (uLens.z > 0.0) {',
-    '    vec2 o = p - uLens.xy;',
-    '    float e = uLens.z * exp(-dot(o, o) / (REACH * REACH));',
-    '    p -= o * e;',
-    '    warp = mat2(1.0 - e) + outerProduct(o, o) * (2.0 * e / (REACH * REACH));',
-    '  }',
-    '',
-    '  vec3 dir = vec3(p, uZoom);',
-    '  vec3 exits = (1.0 - CAMERA * sign(dir)) / max(abs(dir), vec3(1e-6));',
-    '  float u = min(exits.x, min(exits.y, exits.z));',
-    '  for (int i = 0; i < 5; i++) {',
-    '    vec3 h = CAMERA + u * dir;',
-    '    vec3 h2 = h * h;',
-    '    u -= (dot(h2, h2) - 1.0) / (4.0 * dot(dir, h2 * h));',
-    '  }',
-    '  vec3 hit = CAMERA + u * dir;',
-    '  vec3 normal = hit * hit * hit;',
-    '  float facing = dot(normal, dir);',
-    '  vec3 stepX = u * (vec3(1.0, 0.0, 0.0) - dir * (normal.x / facing));',
-    '  vec3 stepY = u * (vec3(0.0, 1.0, 0.0) - dir * (normal.y / facing));',
-    '  float ring = hit.y * hit.y + hit.z * hit.z;',
-    '  float theta = atan(hit.z, hit.y);',
-    '  mat2 jacobian = mat2(',
-    '    stepX.x,',
-    '    (hit.y * stepX.z - hit.z * stepX.y) / ring,',
-    '    stepY.x,',
-    '    (hit.y * stepY.z - hit.z * stepY.y) / ring',
-    '  ) * warp * (2.0 / uView.x);',
-    '',
-    '  vec2 gradX = vec2(jacobian[0][0], jacobian[1][0]);',
-    '  vec2 gradTheta = vec2(jacobian[0][1], jacobian[1][1]);',
-    '  float scale = max(length(gradX), 1e-8);',
-    '  float det = max(abs(gradX.x * gradTheta.y - gradX.y * gradTheta.x), 1e-12);',
-    '  float along = scale / det;',
-    '  float skew = dot(gradX, gradTheta) / det;',
-    '  float spacing = SPACING / scale;',
-    '  float detail = smoothstep(1.6, 3.2, spacing);',
-    '  if (detail <= 0.0) {',
-    '    outColor = vec4(0.0, 0.0, 0.0, 1.0);',
-    '    return;',
-    '  }',
-    '  float halfWidth = min(uWidth / scale, 0.2 * spacing);',
-    '  float headRadius = min(2.0 * uWidth / scale, 0.35 * spacing);',
-    '  float headReach = 4.0 * max(0.6 * headRadius, 0.7);',
-    '  float edge = uColumns > 1 ? 1.0 : 0.5;',
-    '  float period = TAU / uRings;',
-    '  float fog = exp(-max(u * length(dir) - 0.6, 0.0) * 1.6 * uDepth);',
-    '',
-    '  float boost = 1.0;',
-    '  if (uMouse.z > 0.0) {',
-    '    vec2 m = screen - uMouse.xy;',
-    '    boost += 2.0 * uMouse.z * exp(-dot(m, m) / max(uMouse.w * uMouse.w, 1e-4));',
-    '  }',
-    '',
-    '  int count = max(uColorCount, 1);',
-    '  vec3 total = vec3(0.0);',
-    '  for (int layer = 0; layer < 16; layer++) {',
-    '    if (layer >= uStreakCount) break;',
-    '    float x = hit.x + float(layer) * SPACING / 8.0;',
-    '    float nearest = floor(x / SPACING + 0.5);',
-    '    float side = x >= nearest * SPACING ? 1.0 : -1.0;',
-    '    for (int k = 0; k < 2; k++) {',
-    '      if (k >= uColumns) break;',
-    '      float column = nearest + side * float(k);',
-    '      float across = (x - column * SPACING) / scale;',
-    '      uint seed = scramble(uint(int(column) + 65536) + uint(layer) * 0x9e3779b9u);',
-    '      uint next = scramble(seed);',
-    '      float hue = unit(seed >> 16);',
-    '      float delta = theta - uPhase * (1.0 + floor(unit(seed) * 16.0) / 16.0) - unit(next) * period;',
-    '      delta -= period * floor(delta / period + 0.5);',
-    '      float ahead = delta * along - across * skew;',
-    '      if (abs(ahead) > headReach && (delta > 0.0 || -delta * uTail > 3.2)) continue;',
-    '      float behind = max(-delta, 0.0);',
-    '      float fall = exp(-uTail * behind) * (1.0 - smoothstep(0.5, 0.95, behind / (0.5 * period)));',
-    '      fall *= 1.0 - smoothstep(1.2, 3.2, uTail * behind);',
-    '      float reach = length(vec2(across, ahead));',
-    '      float trail = stroke(ahead > 0.0 ? reach : abs(across), halfWidth * mix(0.4, 1.0, fall)) * fall;',
-    '      float glint = orb(reach, headRadius) * mix(3.0, 1.8, uLightMode);',
-    '      float weight = mix(1.5, 1.0 + sin(uTwinkleClock + 7.0 * hue + 4.0), uTwinkle);',
-    '      weight *= 1.0 - smoothstep(0.72 * edge, edge, abs(across) / spacing);',
-    '      vec3 color = uColors[min(int(hue * float(count)), count - 1)];',
-    '      vec3 hot = mix(color, vec3(1.0), uHead * (1.0 - uLightMode));',
-    '      total += (trail * color + glint * hot) * weight;',
-    '    }',
-    '  }',
-    '',
-    '  outColor = vec4(total * fog * boost * detail * uEncode, 1.0);',
-    '}'
-  ].join('\n');
-
-  var DOWNSAMPLE = [
-    '#version 300 es',
-    'precision highp float;',
-    'uniform sampler2D uSource;',
-    'uniform vec2 uTarget;',
-    'uniform vec2 uTexel;',
-    'uniform float uLimit;',
-    'out vec4 outColor;',
-    '',
-    'void main() {',
-    '  vec2 uv = gl_FragCoord.xy / uTarget;',
-    '  vec3 color = texture(uSource, uv - uTexel).rgb;',
-    '  color += texture(uSource, uv + uTexel).rgb;',
-    '  color += texture(uSource, uv + vec2(uTexel.x, -uTexel.y)).rgb;',
-    '  color += texture(uSource, uv + vec2(-uTexel.x, uTexel.y)).rgb;',
-    '  outColor = vec4(min(color * 0.25, vec3(uLimit)), 1.0);',
-    '}'
-  ].join('\n');
-
-  var BLUR = [
-    '#version 300 es',
-    'precision highp float;',
-    'uniform sampler2D uSource;',
-    'uniform vec2 uTarget;',
-    'uniform vec2 uStep;',
-    'out vec4 outColor;',
-    '',
-    'void main() {',
-    '  vec2 uv = gl_FragCoord.xy / uTarget;',
-    '  vec3 color = texture(uSource, uv).rgb * 0.181862;',
-    '  color += (texture(uSource, uv + uStep * 1.423135).rgb + texture(uSource, uv - uStep * 1.423135).rgb) * 0.284316;',
-    '  color += (texture(uSource, uv + uStep * 3.326702).rgb + texture(uSource, uv - uStep * 3.326702).rgb) * 0.106598;',
-    '  color += (texture(uSource, uv + uStep * 5.242989).rgb + texture(uSource, uv - uStep * 5.242989).rgb) * 0.018156;',
-    '  outColor = vec4(color, 1.0);',
-    '}'
-  ].join('\n');
-
-  var COMPOSITE = [
-    '#version 300 es',
-    'precision highp float;',
-    'uniform sampler2D uScene;',
-    'uniform sampler2D uBloom0;',
-    'uniform sampler2D uBloom1;',
-    'uniform sampler2D uBloom2;',
-    'uniform sampler2D uBloom3;',
-    'uniform vec2 uView;',
-    'uniform float uDecode;',
-    'uniform float uGlow;',
-    'uniform float uBloom;',
-    'uniform float uPresence;',
-    'uniform float uOpacity;',
-    'uniform float uFade;',
-    'uniform float uLightMode;',
-    'uniform vec3 uTopColor;',
-    'uniform float uTopGlow;',
-    'out vec4 outColor;',
-    '',
-    'float smootherstep01(float t) {',
-    '  t = clamp(t, 0.0, 1.0);',
-    '  return t * t * t * (t * (t * 6.0 - 15.0) + 10.0);',
-    '}',
-    '',
-    'void main() {',
-    '  vec2 uv = gl_FragCoord.xy / uView;',
-    '  vec3 light = texelFetch(uScene, ivec2(gl_FragCoord.xy), 0).rgb;',
-    '  if (uBloom > 0.0) {',
-    '    vec3 halo = texture(uBloom0, uv).rgb * 0.42;',
-    '    halo += texture(uBloom1, uv).rgb * 0.3;',
-    '    halo += texture(uBloom2, uv).rgb * 0.18;',
-    '    halo += texture(uBloom3, uv).rgb * 0.1;',
-    '    light += halo * uBloom * (uLightMode > 0.5 ? 0.2 : 1.0);',
-    '  }',
-    '  light *= uDecode * uGlow * uPresence;',
-    '',
-    '  if (uLightMode < 0.5 && uTopGlow > 0.0) {',
-    '    float aspect = uView.x / uView.y;',
-    '    vec2 q = vec2((uv.x - 0.5) * aspect, 1.04 - uv.y);',
-    '    float spread = 0.34 * max(aspect, 0.75);',
-    '    float core = exp(-q.x * q.x / (spread * spread) - q.y * q.y / 0.06);',
-    '    float halo = exp(-q.x * q.x / (3.6 * spread * spread) - q.y * q.y / 0.18);',
-    '    light += uTopColor * uTopGlow * (core * 0.85 + halo * 0.3) * uPresence;',
-    '  }',
-    '',
-    '  vec3 lit = max(light, 0.0);',
-    '  vec3 mapped = sqrt(1.0 - exp(-1.3 * lit * lit / (lit + 0.025)));',
-    '  float peak = max(mapped.r, max(mapped.g, mapped.b));',
-    '',
-    '  float mask = uOpacity;',
-    '  float edge = uFade * 0.5;',
-    '  if (edge > 0.0) {',
-    '    mask *= smootherstep01(uv.x / edge) * smootherstep01((1.0 - uv.x) / edge);',
-    '    mask *= smootherstep01(uv.y / edge) * smootherstep01((1.0 - uv.y) / edge);',
-    '  }',
-    '  float grain = (fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715)))) - 0.5) / 255.0;',
-    '',
-    '  if (uLightMode > 0.5) {',
-    '    float coverage = clamp(smoothstep(0.0, 0.5, peak) * mask * 0.94 + grain, 0.0, 1.0);',
-    '    vec3 chroma = sqrt(clamp(lit / max(max(lit.r, max(lit.g, lit.b)), 1e-6), 0.0, 1.0));',
-    '    chroma = pow(chroma, vec3(1.35));',
-    '    chroma /= max(max(chroma.r, max(chroma.g, chroma.b)), 1e-4);',
-    '    float saturation = 1.0 - min(chroma.r, min(chroma.g, chroma.b));',
-    '    chroma = mix(vec3(0.3), chroma, smoothstep(0.08, 0.35, saturation));',
-    '    outColor = vec4(chroma * coverage, coverage);',
-    '  } else {',
-    '    vec3 color = clamp(mapped + grain, 0.0, 1.0) * mask;',
-    '    outColor = vec4(color, max(color.r, max(color.g, color.b)));',
-    '  }',
-    '}'
-  ].join('\n');
-
-  /* 用户指定默认参数配置 */
-  var cfg = {
-    colors: ['#7855f7'],
-    backgroundColor: '#94a3b8',
-    speed: 0.55,
-    streakCount: 3,
-    streakWidth: 0.8,
-    streakLength: 1,
-    glow: 1,
-    density: 0.3,
-    twinkle: 0.4,
-    zoom: 2.5,
-    backgroundGlow: 0.1,
-    headGlow: 0.6,
-    depth: 0.1,
-    bloom: 0.35,
-    opacity: 1,
-    mouseInteraction: false,
-    mouseStrength: 0.4,
-    mouseRadius: 0.45,
-    mouseDampening: 0.15,
-    lens: 0.5,
-    holdToWarp: false,
-    intro: true,
-    fade: 0.25,
-    lightMode: false,
-    paused: false
-  };
-
-  function clamp(v, lo, hi){ return Math.min(hi, Math.max(lo, v)); }
-
-  function parseLinearRgb(hex){
-    var s = String(hex || '#ffffff').trim();
-    var r = 1, g = 1, b = 1;
-    if(s.charAt(0) === '#'){
-      var h = s.slice(1);
-      if(h.length === 3){
-        r = parseInt(h[0] + h[0], 16) / 255;
-        g = parseInt(h[1] + h[1], 16) / 255;
-        b = parseInt(h[2] + h[2], 16) / 255;
-      }else if(h.length >= 6){
-        r = parseInt(h.slice(0, 2), 16) / 255;
-        g = parseInt(h.slice(2, 4), 16) / 255;
-        b = parseInt(h.slice(4, 6), 16) / 255;
-      }
-    }else{
-      var m = /^rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)/i.exec(s);
-      if(m){ r = (+m[1]) / 255; g = (+m[2]) / 255; b = (+m[3]) / 255; }
-    }
-    if(!isFinite(r)) r = 1;
-    if(!isFinite(g)) g = 1;
-    if(!isFinite(b)) b = 1;
-    return [r * r, g * g, b * b];
-  }
-
-  var reduce = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
-  var gl = null, isSoftware = false, encode = 0.25, format = 0;
-  var streakProg = null, downProg = null, blurProg = null, compProg = null;
-  var buffer = null, vao = null, scene = null, levels = [];
-  var palette = new Float32Array(MAX_COLORS * 3);
-  var topLinear = parseLinearRgb(cfg.backgroundColor);
-  var colorCount = 1;
-  var viewW = 0, viewH = 0, timer = 0, raf = 0, last = 0, initialized = false;
-  var state = { travel: 0, intro: (cfg.intro && !reduce) ? 0 : 1 };
-
-  function syncPalette(){
-    var list = cfg.colors.slice(0, MAX_COLORS).map(parseLinearRgb);
-    colorCount = Math.max(1, list.length);
-    palette.fill(0);
-    for(var i = 0; i < MAX_COLORS; i++){
-      var c = list[Math.min(i, list.length - 1)];
-      palette[i * 3] = c[0];
-      palette[i * 3 + 1] = c[1];
-      palette[i * 3 + 2] = c[2];
-    }
-    topLinear = parseLinearRgb(cfg.backgroundColor);
-  }
-  syncPalette();
-
-  function compile(type, source){
-    var sh = gl.createShader(type);
-    if(!sh) return null;
-    gl.shaderSource(sh, source);
-    gl.compileShader(sh);
-    if(gl.getShaderParameter(sh, gl.COMPILE_STATUS)) return sh;
-    gl.deleteShader(sh);
-    return null;
-  }
-
-  function link(fsSource){
-    var vs = compile(gl.VERTEX_SHADER, VERTEX);
-    var fs = compile(gl.FRAGMENT_SHADER, fsSource);
-    var prog = gl.createProgram();
-    if(!vs || !fs || !prog){
-      if(vs) gl.deleteShader(vs);
-      if(fs) gl.deleteShader(fs);
-      if(prog) gl.deleteProgram(prog);
-      return null;
-    }
-    gl.attachShader(prog, vs);
-    gl.attachShader(prog, fs);
-    gl.bindAttribLocation(prog, 0, 'aPosition');
-    gl.linkProgram(prog);
-    gl.deleteShader(vs);
-    gl.deleteShader(fs);
-    if(!gl.getProgramParameter(prog, gl.LINK_STATUS)){
-      gl.deleteProgram(prog);
-      return null;
-    }
-    var uniforms = {};
-    var cnt = gl.getProgramParameter(prog, gl.ACTIVE_UNIFORMS);
-    for(var i = 0; i < cnt; i++){
-      var info = gl.getActiveUniform(prog, i);
-      if(info) uniforms[info.name.replace(/\[0\]$/, '')] = gl.getUniformLocation(prog, info.name);
-    }
-    return { program: prog, uniforms: uniforms };
-  }
-
-  function createTarget(){
-    return { texture: null, framebuffer: gl.createFramebuffer(), width: 0, height: 0 };
-  }
-
-  function allocate(target, width, height){
-    if(target.texture && target.width === width && target.height === height) return;
-    if(target.texture) gl.deleteTexture(target.texture);
-    target.texture = gl.createTexture();
-    target.width = width;
-    target.height = height;
-    gl.bindTexture(gl.TEXTURE_2D, target.texture);
-    gl.texStorage2D(gl.TEXTURE_2D, 1, format, width, height);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-    gl.bindFramebuffer(gl.FRAMEBUFFER, target.framebuffer);
-    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, target.texture, 0);
-  }
-
-  function pass(target, prog){
-    gl.bindFramebuffer(gl.FRAMEBUFFER, target ? target.framebuffer : null);
-    gl.viewport(0, 0, target ? target.width : canvas.width, target ? target.height : canvas.height);
-    gl.useProgram(prog.program);
-    return prog.uniforms;
-  }
-
-  function bind(unit, texture){
-    gl.activeTexture(gl.TEXTURE0 + unit);
-    gl.bindTexture(gl.TEXTURE_2D, texture);
-  }
-
-  function initGL(){
-    try{
-      gl = canvas.getContext('webgl2', {
-        alpha: true,
-        premultipliedAlpha: true,
-        antialias: false,
-        depth: false,
-        stencil: false,
-        powerPreference: 'low-power'
-      });
-    }catch(e){ gl = null; }
-    if(!gl) return false;
-
-    isSoftware = false;
-    try{
-      var dbg = gl.getExtension('WEBGL_debug_renderer_info');
-      if(dbg){
-        var ren = String(gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) || '');
-        if(/swiftshader|llvmpipe|microsoft basic render|software/i.test(ren)) isSoftware = true;
-      }
-    }catch(e){}
-
-    var floatTargets = !!gl.getExtension('EXT_color_buffer_float');
-    streakProg = link(STREAKS);
-    downProg = link(DOWNSAMPLE);
-    blurProg = link(BLUR);
-    compProg = link(COMPOSITE);
-    if(!streakProg || !downProg || !blurProg || !compProg) return false;
-
-    buffer = gl.createBuffer();
-    vao = gl.createVertexArray();
-    if(!buffer || !vao) return false;
-    gl.bindVertexArray(vao);
-    gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
-    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
-    gl.enableVertexAttribArray(0);
-    gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
-
-    format = floatTargets ? gl.RGBA16F : gl.RGBA8;
-    encode = floatTargets ? 1 : 0.25;
-    scene = createTarget();
-    levels = [];
-    for(var i = 0; i < BLOOM_LEVELS; i++) levels.push([createTarget(), createTarget()]);
-    return true;
-  }
-
-  function render(){
-    if(!gl || gl.isContextLost() || !streakProg || !compProg) return;
-    var width = canvas.width, height = canvas.height;
-    if(!width || !height) return;
-
-    gl.bindVertexArray(vao);
-    allocate(scene, width, height);
-    for(var i = 0; i < BLOOM_LEVELS; i++){
-      var div = 1 << (i + 1);
-      var lw = Math.max(1, Math.round(width / div));
-      var lh = Math.max(1, Math.round(height / div));
-      allocate(levels[i][0], lw, lh);
-      allocate(levels[i][1], lw, lh);
-    }
-
-    var introVal = state.intro;
-    var presence = Math.min(1, introVal * 2.2);
-    var stretch = 1 + 5 * Math.pow(1 - introVal, 2);
-    var rings = Math.max(1, Math.floor(TAU * Math.max(cfg.density, 0.05) + 0.5));
-    var period = TAU / rings;
-    var clock = 9 + state.travel;
-
-    var r = pass(scene, streakProg);
-    gl.uniform2f(r.uView, width, height);
-    gl.uniform1f(r.uZoom, Math.max(0.1, cfg.zoom));
-    gl.uniform1f(r.uPhase, clock % (16 * period));
-    gl.uniform1f(r.uTwinkleClock, clock % TAU);
-    gl.uniform1f(r.uRings, rings);
-    gl.uniform3fv(r.uColors, palette);
-    gl.uniform1i(r.uColorCount, colorCount);
-    gl.uniform1i(r.uStreakCount, Math.round(clamp(cfg.streakCount, 1, 16)));
-    gl.uniform1i(r.uColumns, cfg.streakWidth > 1 ? 2 : 1);
-    gl.uniform1f(r.uWidth, 5e-4 * Math.max(0.05, cfg.streakWidth));
-    gl.uniform1f(r.uTail, 19 / (Math.max(0.05, cfg.streakLength) * stretch));
-    gl.uniform1f(r.uTwinkle, clamp(cfg.twinkle, 0, 1));
-    gl.uniform1f(r.uHead, clamp(cfg.headGlow, 0, 1));
-    gl.uniform1f(r.uDepth, Math.max(0, cfg.depth));
-    gl.uniform4f(r.uMouse, 0, 0, 0, cfg.mouseRadius);
-    gl.uniform3f(r.uLens, 0, 0, 0);
-    gl.uniform1f(r.uLightMode, cfg.lightMode ? 1 : 0);
-    gl.uniform1f(r.uEncode, encode);
-    gl.drawArrays(gl.TRIANGLES, 0, 3);
-
-    if(cfg.bloom > 0){
-      var source = scene;
-      for(var lv = 0; lv < BLOOM_LEVELS; lv++){
-        var front = levels[lv][0], back = levels[lv][1];
-        var d = pass(front, downProg);
-        bind(0, source.texture);
-        gl.uniform1i(d.uSource, 0);
-        gl.uniform2f(d.uTarget, front.width, front.height);
-        gl.uniform2f(d.uTexel, 1 / source.width, 1 / source.height);
-        gl.uniform1f(d.uLimit, 4 * encode);
-        gl.drawArrays(gl.TRIANGLES, 0, 3);
-
-        var b = pass(back, blurProg);
-        bind(0, front.texture);
-        gl.uniform1i(b.uSource, 0);
-        gl.uniform2f(b.uTarget, back.width, back.height);
-        gl.uniform2f(b.uStep, 1 / front.width, 0);
-        gl.drawArrays(gl.TRIANGLES, 0, 3);
-
-        b = pass(front, blurProg);
-        bind(0, back.texture);
-        gl.uniform1i(b.uSource, 0);
-        gl.uniform2f(b.uTarget, front.width, front.height);
-        gl.uniform2f(b.uStep, 0, 1 / back.height);
-        gl.drawArrays(gl.TRIANGLES, 0, 3);
-        source = front;
-      }
-    }
-
-    var c = pass(null, compProg);
-    bind(0, scene.texture);
-    gl.uniform1i(c.uScene, 0);
-    for(var j = 0; j < BLOOM_LEVELS; j++){
-      bind(j + 1, levels[j][0].texture);
-      gl.uniform1i(c['uBloom' + j], j + 1);
-    }
-    gl.uniform2f(c.uView, width, height);
-    gl.uniform1f(c.uDecode, 1 / encode);
-    gl.uniform1f(c.uGlow, Math.max(0, cfg.glow));
-    gl.uniform1f(c.uBloom, Math.max(0, cfg.bloom));
-    gl.uniform1f(c.uPresence, presence);
-    gl.uniform1f(c.uOpacity, clamp(cfg.opacity, 0, 1));
-    gl.uniform1f(c.uFade, clamp(cfg.fade, 0, 1));
-    gl.uniform1f(c.uLightMode, cfg.lightMode ? 1 : 0);
-    gl.uniform3fv(c.uTopColor, topLinear);
-    gl.uniform1f(c.uTopGlow, Math.max(0, cfg.backgroundGlow));
-    gl.drawArrays(gl.TRIANGLES, 0, 3);
-    for(var unit = BLOOM_LEVELS; unit >= 0; unit--) bind(unit, null);
-  }
-
-  function cancelLoop(){
-    if(timer){ clearTimeout(timer); timer = 0; }
-    if(raf){ cancelAnimationFrame(raf); raf = 0; }
-  }
-
-  function scheduleNext(){
-    if(!initialized || timer || raf || document.hidden || cfg.paused || isSoftware) return;
-    if(reduce && state.intro >= 1) return;
-    timer = setTimeout(function(){
-      timer = 0;
-      if(document.hidden || cfg.paused || isSoftware) return;
-      raf = requestAnimationFrame(frame);
-    }, FRAME_MS);
-  }
-
-  function wake(){
-    if(!initialized || document.hidden || cfg.paused || isSoftware) return;
-    if(reduce && state.intro >= 1) return;
-    if(!timer && !raf){
-      last = 0;
-      scheduleNext();
-    }
-  }
-
-  function frame(now){
-    raf = 0;
-    if(!initialized || document.hidden || cfg.paused || isSoftware) return;
-    var dt = last ? Math.min(0.05, (now - last) / 1000) : 1 / 30;
-    last = now;
-    if(!cfg.intro || reduce) state.intro = 1;
-    else if(state.intro < 1) state.intro = Math.min(1, state.intro + dt / INTRO_SECONDS);
-    var rush = WARP_SPEED * Math.pow(1 - state.intro, 2);
-    state.travel += dt * 0.1 * cfg.speed * (1 + rush);
-    render();
-    var running = !cfg.paused && !reduce && !isSoftware;
-    if((running && cfg.speed !== 0) || state.intro < 1) scheduleNext();
-    else last = 0;
-  }
-
-  function resize(){
-    if(!initialized) return;
-    var nextW = Math.max(1, container.clientWidth || window.innerWidth);
-    var nextH = Math.max(1, container.clientHeight || window.innerHeight);
-    if(nextW === viewW && nextH === viewH && canvas.width > 0) return;
-    viewW = nextW;
-    viewH = nextH;
-    var dpr = window.devicePixelRatio || 1;
-    var ratio = Math.min(dpr, MAX_RENDER_W / Math.max(1, viewW), 1.25);
-    canvas.width = Math.max(1, Math.round(viewW * ratio));
-    canvas.height = Math.max(1, Math.round(viewH * ratio));
-    render();
-    wake();
-  }
-
-  function syncThemeAndPerf(){
-    cfg.lightMode = document.documentElement.getAttribute('data-theme') !== 'dark';
-    var lowfx = document.documentElement.classList.contains('lowfx');
-    cfg.paused = lowfx || reduce;
-    if(!initialized) return;
-    if(cfg.paused || isSoftware) cancelLoop();
-    if(isSoftware || cfg.paused) state.intro = 1;
-    render();
-    wake();
-  }
-
-  function startLightfall(){
-    if(initialized) return;
-    syncThemeAndPerf();
-    if(!initGL()) return;
-    initialized = true;
-    document.documentElement.classList.add('has-lightfall');
-    if(isSoftware || cfg.paused || reduce) state.intro = 1;
-    else state.intro = cfg.intro ? 0 : 1;
-    resize();
-
-    try{
-      new MutationObserver(syncThemeAndPerf).observe(document.documentElement, {
-        attributes: true,
-        attributeFilter: ['data-theme', 'class']
-      });
-    }catch(e){}
-
-    var rzRaf = 0;
-    function queueResize(){
-      if(rzRaf) return;
-      rzRaf = requestAnimationFrame(function(){ rzRaf = 0; resize(); });
-    }
-    if(typeof ResizeObserver !== 'undefined') new ResizeObserver(queueResize).observe(container);
-    else window.addEventListener('resize', queueResize, { passive: true });
-
-    document.addEventListener('visibilitychange', function(){
-      last = 0;
-      if(document.hidden) cancelLoop();
-      else wake();
-    });
-    window.addEventListener('focus', function(){
-      if(!document.hidden){ last = 0; wake(); }
-    });
-    canvas.addEventListener('webglcontextlost', function(e){
-      e.preventDefault();
-      cancelLoop();
-    });
-    canvas.addEventListener('webglcontextrestored', function(){
-      if(initGL()){
-        syncThemeAndPerf();
-        viewW = 0; viewH = 0;
-        resize();
-      }
-    });
-  }
-
-  window.__ebBlindsHold = function(){};
-  window.__ebBlindsIntro = startLightfall;
-  window.__ebLightfallStart = startLightfall;
-
-  var hasIntro = !!document.getElementById('intro') && !document.documentElement.classList.contains('intro-out');
-  if(!hasIntro || reduce){
-    startLightfall();
-  }else{
-    setTimeout(function(){
-      if(!initialized) startLightfall();
-    }, 3200);
-  }
-})();
-</script>
 </body>
 </html>

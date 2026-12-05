@@ -1,5 +1,6 @@
 ﻿using System.Diagnostics;
 using System.IO;
+using System.Reflection;
 using System.Runtime.InteropServices;
 using System.Text.Json;
 using System.Windows;
@@ -24,27 +25,33 @@ public partial class MainWindow : Window
     private const string VirtualHost = "earlybird.local";
     private const string StartUrl = "https://earlybird.local/index.html";
     private const string LsKey = "morning-checkin:v1";
+    private const string MirrorFileName = "checkin-data.json";
+    private const string PatchFileName = "checkin-patch.json";
+    private const string EditorExeName = "EarlyBirdEditor.exe";
     private const string RunKeyPath = @"Software\Microsoft\Windows\CurrentVersion\Run";
     private const string RunValueName = "EarlyBird";
     private const string WebView2RuntimeUrl = "https://go.microsoft.com/fwlink/p/?LinkId=2124703";
+    private static readonly string AppVersion =
+        typeof(MainWindow).Assembly
+            .GetCustomAttribute<AssemblyInformationalVersionAttribute>()?
+            .InformationalVersion?.Split('+')[0]
+        ?? "1.1";
 
     private readonly ShellState _state = ShellState.Load();
     private readonly string _shellDir = Paths.ShellDir;   // 数据根：优先 exe 旁 UserData\（见 Shell/Paths.cs）
 
     private bool _booted;
-    private bool _resizing;
     private bool _nativeNC;     // WebView2 原生非客户区支持是否已开启（决定拖动走哪条链路）
     private bool _stateSaved;
+    private bool _applyingPatch;
     private bool? _lastFrameRounded;
     private int? _lastFrameBorder = -1;
-    private string _resizeEdge = string.Empty;
     private double _dpr = 1.0;
     private string _theme = "light";
     private string? _exportDir;   // 导出文件夹（读自网页 settings.exportDir；空 = 系统下载文件夹）
-
-    // 一次缩放会话的起始基准
-    private double _rsCursorX, _rsCursorY;
-    private double _rsLeft, _rsTop, _rsW, _rsH;
+    private FileSystemWatcher? _patchWatcher;
+    private DispatcherTimer? _mirrorTimer;
+    private DispatcherTimer? _patchTimer;
 
     public MainWindow()
     {
@@ -78,9 +85,13 @@ public partial class MainWindow : Window
         SourceInitialized += OnSourceInitialized;
         Loaded += OnLoaded;
         StateChanged += (_, _) => { PostWindowState(); UpdateFrame(); };
-        Activated += (_, _) => UpdateFrame();
+        Activated += (_, _) => { UpdateFrame(); if (_booted) _ = ApplyPatchIfPresentAsync(); };
         Deactivated += (_, _) => UpdateFrame();
-        Closing += (_, _) => { if (!_stateSaved) SaveState(); };
+        Closing += (_, _) =>
+        {
+            if (!_stateSaved) SaveState();
+            DisposeSyncWatchers();
+        };
     }
 
     private static string WwwRoot => Path.Combine(AppContext.BaseDirectory, "wwwroot");
@@ -121,9 +132,10 @@ public partial class MainWindow : Window
         }
         else if (msg == Native.WM_EXITSIZEMOVE)
         {
-            // 系统移动/缩放循环（原生标题栏拖动、DragMove、系统缩放）刚结束：
-            // 把窗口夹回最近显示器的工作区，保证不会被整个拖出可视区域
+            // 系统移动/缩放循环（原生标题栏拖动、系统缩放）刚结束：
+            // 把窗口夹回最近显示器的工作区，保证不会被整个拖出可视区域，并落盘尺寸/位置
             ClampToDesktop(hwnd);
+            SaveState();
         }
         return IntPtr.Zero;
     }
@@ -271,6 +283,7 @@ public partial class MainWindow : Window
         core.NavigationStarting += OnNavigationStarting;
         core.NavigationCompleted += OnNavigationCompleted;
         core.ProcessFailed += OnProcessFailed;
+        InitSyncWatchers();
 
         try
         {
@@ -287,9 +300,10 @@ public partial class MainWindow : Window
 
         try
         {
-            // 把「原生非客户区是否可用」作为开关先写进页面，再跑外壳脚本：
+            // 把「原生非客户区是否可用」与「当前应用版本号」作为开关先写进页面，再跑外壳脚本：
             // inject.js 据此决定走原生路径（app-region）还是 postMessage 兜底。
-            var bootFlag = "window.__ebNativeNC=" + (_nativeNC ? "true" : "false") + ";";
+            var bootFlag = "window.__ebNativeNC=" + (_nativeNC ? "true" : "false")
+                + ";window.__ebAppVersion=" + JsonSerializer.Serialize(AppVersion) + ";";
             await core.AddScriptToExecuteOnDocumentCreatedAsync(bootFlag + ShellAssets.DocumentStartScript);
         }
         catch { /* 注入失败不影响打卡，只是少了窗口按钮 */ }
@@ -348,24 +362,21 @@ public partial class MainWindow : Window
                     BeginResize(root);
                     break;
 
-                case "resizeMove":
-                    ContinueResize(root);
-                    break;
-
-                case "resizeEnd":
-                    EndResize();
-                    break;
-
                 case "storage":
                     if (Str(root, "key") == LsKey)
                     {
                         var value = Str(root, "value");
                         if (!string.IsNullOrEmpty(value)) ApplyStoredSettings(value!);
+                        if (!_applyingPatch) ScheduleMirrorExport();
                     }
                     break;
 
                 case "pickDir":
                     PickExportDir();
+                    break;
+
+                case "launchEditor":
+                    Dispatcher.BeginInvoke(new Action(() => _ = LaunchEditorAsync()), DispatcherPriority.Send);
                     break;
             }
         }
@@ -418,9 +429,9 @@ public partial class MainWindow : Window
     }
 
     /// <summary>
-    /// 【兜底链路】老 WebView2 没有原生非客户区支持时才走：页面 pointerdown → postMessage →
-    /// 系统模态移动循环（DragMove）。原生支持开启时页面根本收不到顶栏的 pointer 事件，
-    /// 拖动已由系统直接处理（见 BootAsync 里的 IsNonClientRegionSupportEnabled）。
+    /// 【纯客户端拖动】直接交由 Win32 WM_NCLBUTTONDOWN(HTCAPTION) 接管系统移动循环：
+    /// 使用 GetAsyncKeyState 检测实体按键（WebView2 异步场景下 WPF Mouse.LeftButton 常失准），
+    /// 且 Win10 / Win11 均支持原生跟手拖动与 Aero Snap。
     /// </summary>
     private void BeginDrag()
     {
@@ -430,15 +441,16 @@ public partial class MainWindow : Window
         {
             try
             {
-                if (Mouse.LeftButton != MouseButtonState.Pressed) return;
+                if (!Native.IsPrimaryMouseButtonDown()) return;
                 if (WindowState == WindowState.Maximized) RestoreUnderCursor();
-                DragMove();
+                var hwnd = new WindowInteropHelper(this).Handle;
+                Native.StartNativeMove(hwnd);
             }
             catch { /* 鼠标已经抬起等边缘情况，忽略 */ }
         }), DispatcherPriority.Send);
     }
 
-    /// <summary>【兜底链路】最大化状态下拖动 → 先还原，并让光标仍落在窗口的同一横向比例上（贴合系统手感）。</summary>
+    /// <summary>最大化状态下拖动 → 先还原，并让光标仍落在窗口的同一横向比例上（贴合系统手感）。</summary>
     private void RestoreUnderCursor()
     {
         if (!Native.GetCursorPos(out var pt)) { WindowState = WindowState.Normal; return; }
@@ -450,8 +462,9 @@ public partial class MainWindow : Window
         var ratio = ActualWidth > 1 ? (cx - Left) / ActualWidth : 0.5;
         ratio = Math.Clamp(ratio, 0.06, 0.94);
 
+        var normalW = RestoreBounds.Width > 1 ? RestoreBounds.Width : Width;
         WindowState = WindowState.Normal;
-        Left = cx - ratio * Width;
+        Left = cx - ratio * normalW;
         Top = cy - 24;
     }
 
@@ -468,69 +481,25 @@ public partial class MainWindow : Window
 
     /* ---------------- 缩放会话 ----------------
        全窗口 WebView2 会挡住宿主自己的缩放边框（WebView2Feedback #4538），
-       所以由页面把边缘命中与位移报上来，这里换算成窗口矩形。
-
-       性能关键：一帧只做一次 SetWindowPos（设备像素、x/y/cx/cy 一次带齐）。
-       旧实现分别给 Left/Top/Width/Height 赋值 —— 每个依赖属性 setter 内部
-       各自触发一次 SetWindowPos，一帧最多 4 次原生窗口操作，是缩放卡顿的主因。
-       丢失 mouseup 的兜底改在页面侧用 ev.buttons 判断（见 inject.js），
-       宿主不再轮询 GetAsyncKeyState（合成事件下读不到，会误判中断）。 */
+       由页面边缘命中后直接经 WM_NCLBUTTONDOWN(HTLEFT/HTRIGHT/...) 交回 Win32 系统缩放，
+       在 Win10 / Win11 与高 DPI 环境下均可丝滑缩放且触发 WM_GETMINMAXINFO / WM_EXITSIZEMOVE。 */
 
     private void BeginResize(JsonElement msg)
     {
         var edge = Str(msg, "edge");
         if (string.IsNullOrEmpty(edge)) return;
 
-        if (WindowState == WindowState.Maximized)
+        Dispatcher.BeginInvoke(new Action(() =>
         {
-            WindowState = WindowState.Normal;
-            UpdateLayout();
-        }
-
-        _resizeEdge = edge!;
-        _rsCursorX = Num(msg, "x", 0);
-        _rsCursorY = Num(msg, "y", 0);
-        _rsLeft = Left;
-        _rsTop = Top;
-        _rsW = Width;
-        _rsH = Height;
-        _resizing = true;
-    }
-
-    private void ContinueResize(JsonElement msg)
-    {
-        if (!_resizing) return;
-
-        // 页面报的是屏幕 CSS px，窗口用的是 DIP —— 两边的缩放比不一定相同（高 DPI 屏）
-        var k = _dpr > 0 ? DpiScale / _dpr : 1.0;
-        var dx = (Num(msg, "x", _rsCursorX) - _rsCursorX) * k;
-        var dy = (Num(msg, "y", _rsCursorY) - _rsCursorY) * k;
-
-        double left = _rsLeft, top = _rsTop, w = _rsW, h = _rsH;
-        var e = _resizeEdge;
-        var wa = SystemParameters.WorkArea;   // 最大尺寸 = 工作区：不允许拉得比屏幕还大
-
-        if (e.Contains('e')) w = Math.Max(MinWidth, Math.Min(wa.Width, _rsW + dx));
-        if (e.Contains('s')) h = Math.Max(MinHeight, Math.Min(wa.Height, _rsH + dy));
-        if (e.Contains('w')) { w = Math.Max(MinWidth, Math.Min(wa.Width, _rsW - dx)); left = _rsLeft + (_rsW - w); }
-        if (e.Contains('n')) { h = Math.Max(MinHeight, Math.Min(wa.Height, _rsH - dy)); top = _rsTop + (_rsH - h); }
-
-        // 一次 SetWindowPos 带齐位置与尺寸（设备像素）；WPF 的 Left/Top/Width/Height
-        // 会在 WM_WINDOWPOSCHANGED 里自动同步，缩放会话结束后的 SaveState 读到的就是最终值
-        var hwnd = new WindowInteropHelper(this).Handle;
-        if (hwnd == IntPtr.Zero) return;
-        var dpi = DpiScale;
-        Native.SetWindowPos(hwnd, IntPtr.Zero,
-            (int)Math.Round(left * dpi), (int)Math.Round(top * dpi),
-            (int)Math.Round(w * dpi), (int)Math.Round(h * dpi),
-            Native.SWP_NOZORDER | Native.SWP_NOACTIVATE);
-    }
-
-    private void EndResize()
-    {
-        if (!_resizing) return;
-        _resizing = false;
-        SaveState();
+            try
+            {
+                if (WindowState == WindowState.Maximized) return;
+                if (!Native.IsPrimaryMouseButtonDown()) return;
+                var hwnd = new WindowInteropHelper(this).Handle;
+                Native.StartNativeResize(hwnd, edge!);
+            }
+            catch { }
+        }), DispatcherPriority.Send);
     }
 
     /* ==========================================================================
@@ -556,6 +525,7 @@ public partial class MainWindow : Window
         PostWindowState();
         SeedSampleIfPresent();
         ReadStoredSettings();
+        _ = SyncPatchAndMirrorOnLoadAsync();
     }
 
     private void OnProcessFailed(object? sender, CoreWebView2ProcessFailedEventArgs e)
@@ -747,6 +717,175 @@ public partial class MainWindow : Window
         _exportDir = string.IsNullOrWhiteSpace(exportDir) ? null : exportDir;
     }
 
+    /* ==========================================================================
+       UserData 同步与打卡记录修改器快捷启动
+       · checkin-data.json：每次打卡或设置改动后实时镜像到 UserData\，供修改器直接扫描读取；
+       · checkin-patch.json：修改器保存后写入 UserData\，主程序监听到变化后热更新内存与界面。
+       ========================================================================== */
+
+    private void InitSyncWatchers()
+    {
+        try
+        {
+            _mirrorTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(350) };
+            _mirrorTimer.Tick += (_, _) =>
+            {
+                _mirrorTimer?.Stop();
+                _ = ExportMirrorAsync();
+            };
+
+            _patchTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(220) };
+            _patchTimer.Tick += (_, _) =>
+            {
+                _patchTimer?.Stop();
+                _ = ApplyPatchIfPresentAsync();
+            };
+
+            Directory.CreateDirectory(_shellDir);
+            _patchWatcher = new FileSystemWatcher(_shellDir, PatchFileName)
+            {
+                NotifyFilter = NotifyFilters.FileName | NotifyFilters.LastWrite | NotifyFilters.Size,
+                IncludeSubdirectories = false,
+                EnableRaisingEvents = true
+            };
+            FileSystemEventHandler onPatch = (_, _) =>
+                Dispatcher.BeginInvoke(new Action(() => { _patchTimer?.Stop(); _patchTimer?.Start(); }));
+            RenamedEventHandler onPatchRenamed = (_, _) =>
+                Dispatcher.BeginInvoke(new Action(() => { _patchTimer?.Stop(); _patchTimer?.Start(); }));
+
+            _patchWatcher.Created += onPatch;
+            _patchWatcher.Changed += onPatch;
+            _patchWatcher.Renamed += onPatchRenamed;
+        }
+        catch { }
+    }
+
+    private void DisposeSyncWatchers()
+    {
+        try { _mirrorTimer?.Stop(); } catch { }
+        try { _patchTimer?.Stop(); } catch { }
+        try { _patchWatcher?.Dispose(); } catch { }
+        _patchWatcher = null;
+    }
+
+    private void ScheduleMirrorExport()
+    {
+        if (_mirrorTimer is null) return;
+        _mirrorTimer.Stop();
+        _mirrorTimer.Start();
+    }
+
+    private async Task SyncPatchAndMirrorOnLoadAsync()
+    {
+        var applied = await ApplyPatchIfPresentAsync(silentToast: true);
+        if (!applied) await ExportMirrorAsync();
+    }
+
+    private async Task ExportMirrorAsync()
+    {
+        try
+        {
+            var core = View.CoreWebView2;
+            if (core is null) return;
+            var raw = await core.ExecuteScriptAsync(
+                "localStorage.getItem(" + JsonSerializer.Serialize(LsKey) + ")");
+            var json = JsonSerializer.Deserialize<string>(raw);
+            if (string.IsNullOrWhiteSpace(json)) return;
+
+            WriteAtomicText(Path.Combine(_shellDir, MirrorFileName), json!);
+        }
+        catch { }
+    }
+
+    private async Task<bool> ApplyPatchIfPresentAsync(bool silentToast = false)
+    {
+        var patchPath = Path.Combine(_shellDir, PatchFileName);
+        if (!File.Exists(patchPath)) return false;
+
+        string? json = null;
+        for (var i = 0; i < 4; i++)
+        {
+            try
+            {
+                json = File.ReadAllText(patchPath, System.Text.Encoding.UTF8);
+                break;
+            }
+            catch
+            {
+                await Task.Delay(80);
+            }
+        }
+        if (string.IsNullOrWhiteSpace(json)) return false;
+
+        try
+        {
+            using var doc = JsonDocument.Parse(json);
+            if (doc.RootElement.ValueKind != JsonValueKind.Object) return false;
+        }
+        catch { return false; }
+
+        try
+        {
+            var core = View.CoreWebView2;
+            if (core is null) return false;
+            _applyingPatch = true;
+            var resRaw = await core.ExecuteScriptAsync(
+                "window.__ebApplyHostDb&&window.__ebApplyHostDb("
+                + JsonSerializer.Serialize(json) + ","
+                + (silentToast ? "true" : "false") + ")");
+            var res = JsonSerializer.Deserialize<string>(resRaw);
+            if (res != "ok") return false;
+
+            WriteAtomicText(Path.Combine(_shellDir, MirrorFileName), json);
+            try { File.Delete(patchPath); } catch { }
+            ApplyStoredSettings(json);
+            return true;
+        }
+        catch
+        {
+            return false;
+        }
+        finally
+        {
+            _applyingPatch = false;
+        }
+    }
+
+    private static void WriteAtomicText(string path, string content)
+    {
+        var dir = Path.GetDirectoryName(path);
+        if (!string.IsNullOrEmpty(dir)) Directory.CreateDirectory(dir);
+        var tmp = path + ".tmp";
+        File.WriteAllText(tmp, content, new System.Text.UTF8Encoding(encoderShouldEmitUTF8Identifier: false));
+        File.Move(tmp, path, overwrite: true);
+    }
+
+    private async Task LaunchEditorAsync()
+    {
+        await ExportMirrorAsync();
+
+        var editorPath = Path.Combine(AppContext.BaseDirectory, EditorExeName);
+        if (!File.Exists(editorPath))
+        {
+            InPageToast("info", $"未在程序同目录找到 {EditorExeName} · 请将修改器放到主程序同一文件夹内");
+            return;
+        }
+
+        try
+        {
+            Process.Start(new ProcessStartInfo(editorPath)
+            {
+                WorkingDirectory = AppContext.BaseDirectory,
+                UseShellExecute = true
+            });
+            InPageToast("info", "正在启动打卡记录修改器…");
+        }
+        catch (Exception ex)
+        {
+            InPageToast("late", "无法启动修改器：" + ex.Message);
+        }
+    }
+
     /// <summary>把「开机自启」开关落到 HKCU Run 键；每次都重写，程序搬家也能自愈。</summary>
     private void ApplyAutoStart(bool autoStart)
     {
@@ -759,8 +898,8 @@ public partial class MainWindow : Window
             {
                 var exe = Environment.ProcessPath;
                 if (string.IsNullOrEmpty(exe)) return;
-                // 每次启动都重写一遍：程序被移动过目录也能自愈
-                key.SetValue(RunValueName, "\"" + exe + "\"", Microsoft.Win32.RegistryValueKind.String);
+                // 每次启动都重写一遍：程序被移动过目录也能自愈；附带 --autostart 供启动时检查 05:00–07:30 时段
+                key.SetValue(RunValueName, "\"" + exe + "\" --autostart", Microsoft.Win32.RegistryValueKind.String);
             }
             else if (key.GetValue(RunValueName) is not null)
             {

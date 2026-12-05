@@ -12,11 +12,26 @@ namespace EarlyBird.App;
 /// </summary>
 internal static class Native
 {
-    // ---- WM_GETMINMAXINFO / 移动循环 ----
+    // ---- WM_GETMINMAXINFO / 移动循环 / 原生非客户区拖动与缩放 ----
     public const int WM_GETMINMAXINFO = 0x0024;
+    public const int WM_NCLBUTTONDOWN = 0x00A1;
     public const int WM_ENTERSIZEMOVE = 0x0231;
     public const int WM_EXITSIZEMOVE = 0x0232;
     private const int MONITOR_DEFAULTTONEAREST = 2;
+
+    public const int HTCAPTION = 2;
+    public const int HTLEFT = 10;
+    public const int HTRIGHT = 11;
+    public const int HTTOP = 12;
+    public const int HTTOPLEFT = 13;
+    public const int HTTOPRIGHT = 14;
+    public const int HTBOTTOM = 15;
+    public const int HTBOTTOMLEFT = 16;
+    public const int HTBOTTOMRIGHT = 17;
+
+    private const int VK_LBUTTON = 0x01;
+    private const int VK_RBUTTON = 0x02;
+    private const int SM_SWAPBUTTON = 23;
 
     [StructLayout(LayoutKind.Sequential)]
     public struct POINT { public int X; public int Y; }
@@ -58,6 +73,56 @@ internal static class Native
     [DllImport("user32.dll")]
     public static extern bool SetWindowPos(IntPtr hWnd, IntPtr hWndInsertAfter,
         int x, int y, int cx, int cy, uint uFlags);
+
+    [DllImport("user32.dll")]
+    public static extern bool ReleaseCapture();
+
+    [DllImport("user32.dll")]
+    public static extern IntPtr SendMessage(IntPtr hWnd, int msg, IntPtr wParam, IntPtr lParam);
+
+    [DllImport("user32.dll")]
+    private static extern short GetAsyncKeyState(int vKey);
+
+    [DllImport("user32.dll")]
+    private static extern int GetSystemMetrics(int nIndex);
+
+    public static bool IsPrimaryMouseButtonDown()
+    {
+        var vk = GetSystemMetrics(SM_SWAPBUTTON) != 0 ? VK_RBUTTON : VK_LBUTTON;
+        return (GetAsyncKeyState(vk) & 0x8000) != 0;
+    }
+
+    public static IntPtr MakeLParam(int x, int y) =>
+        (IntPtr)(((y & 0xFFFF) << 16) | (x & 0xFFFF));
+
+    public static void StartNativeMove(IntPtr hwnd)
+    {
+        if (hwnd == IntPtr.Zero || !IsPrimaryMouseButtonDown()) return;
+        ReleaseCapture();
+        var lParam = GetCursorPos(out var pt) ? MakeLParam(pt.X, pt.Y) : IntPtr.Zero;
+        SendMessage(hwnd, WM_NCLBUTTONDOWN, (IntPtr)HTCAPTION, lParam);
+    }
+
+    public static void StartNativeResize(IntPtr hwnd, string edge)
+    {
+        if (hwnd == IntPtr.Zero || !IsPrimaryMouseButtonDown()) return;
+        var ht = edge switch
+        {
+            "w" => HTLEFT,
+            "e" => HTRIGHT,
+            "n" => HTTOP,
+            "nw" => HTTOPLEFT,
+            "ne" => HTTOPRIGHT,
+            "s" => HTBOTTOM,
+            "sw" => HTBOTTOMLEFT,
+            "se" => HTBOTTOMRIGHT,
+            _ => 0
+        };
+        if (ht == 0) return;
+        ReleaseCapture();
+        var lParam = GetCursorPos(out var pt) ? MakeLParam(pt.X, pt.Y) : IntPtr.Zero;
+        SendMessage(hwnd, WM_NCLBUTTONDOWN, (IntPtr)ht, lParam);
+    }
 
     public const uint SWP_NOSIZE = 0x0001;
     public const uint SWP_NOZORDER = 0x0004;

@@ -19,8 +19,10 @@
     <Product>EarlyBird</Product>
     <Description>学生早自习打卡 —— 由 morning-checkin.html 包装的 Windows 桌面外壳</Description>
     <Company>EarlyBird</Company>
-    <Version>1.0.0</Version>
-    <FileVersion>1.0.0.0</FileVersion>
+    <Version>1.1</Version>
+    <AssemblyVersion>1.1.0.0</AssemblyVersion>
+    <FileVersion>1.1.0.0</FileVersion>
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
     <!-- 发布版自带 .NET 运行时：解压即用，目标机无需安装任何运行库 -->
     <SelfContained Condition="'$(Configuration)' == 'Release'">true</SelfContained>
     <PublishSingleFile>false</PublishSingleFile>

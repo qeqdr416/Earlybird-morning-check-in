@@ -90,19 +90,14 @@ html.lowfx .win-ctl__btn::after{animation:none !important}
 .eb-edges{position:fixed;inset:0;z-index:2147483000;pointer-events:none}
 .eb-edges[hidden]{display:none}
 .eb-edge{position:fixed;pointer-events:auto;background:transparent;-webkit-app-region:no-drag;app-region:no-drag}
-.eb-edge--n{top:0;left:10px;right:124px;height:5px;cursor:ns-resize}
-.eb-edge--s{bottom:0;left:10px;right:10px;height:5px;cursor:ns-resize}
-.eb-edge--w{left:0;top:10px;bottom:10px;width:5px;cursor:ew-resize}
-.eb-edge--e{right:0;top:44px;bottom:10px;width:5px;cursor:ew-resize}
-.eb-edge--nw{top:0;left:0;width:10px;height:10px;cursor:nwse-resize}
-.eb-edge--ne{top:0;right:0;width:5px;height:5px;cursor:nesw-resize}
-.eb-edge--sw{bottom:0;left:0;width:10px;height:10px;cursor:nesw-resize}
-.eb-edge--se{bottom:0;right:0;width:10px;height:10px;cursor:nwse-resize}
-.eb-rs-shield{position:fixed;inset:0;z-index:2147483001;background:transparent;display:none}
-.eb-rs-shield[data-rs="n"],.eb-rs-shield[data-rs="s"]{display:block;cursor:ns-resize}
-.eb-rs-shield[data-rs="w"],.eb-rs-shield[data-rs="e"]{display:block;cursor:ew-resize}
-.eb-rs-shield[data-rs="nw"],.eb-rs-shield[data-rs="se"]{display:block;cursor:nwse-resize}
-.eb-rs-shield[data-rs="ne"],.eb-rs-shield[data-rs="sw"]{display:block;cursor:nesw-resize}
+.eb-edge--n{top:0;left:14px;right:136px;height:7px;cursor:ns-resize}
+.eb-edge--s{bottom:0;left:14px;right:14px;height:8px;cursor:ns-resize}
+.eb-edge--w{left:0;top:14px;bottom:14px;width:8px;cursor:ew-resize}
+.eb-edge--e{right:0;top:48px;bottom:14px;width:8px;cursor:ew-resize}
+.eb-edge--nw{top:0;left:0;width:14px;height:14px;cursor:nwse-resize}
+.eb-edge--ne{top:0;right:0;width:9px;height:9px;cursor:nesw-resize}
+.eb-edge--sw{bottom:0;left:0;width:14px;height:14px;cursor:nesw-resize}
+.eb-edge--se{bottom:0;right:0;width:14px;height:14px;cursor:nwse-resize}
 
 /* ---------- ③ 顶栏标题在窄窗口下收敛 ------------------------------------- */
 .brand__title{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
